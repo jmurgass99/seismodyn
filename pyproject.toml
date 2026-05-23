@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dynamicsjm"
+version = "5.6.0"
+description = "Structural dynamics + PBEE + base isolation engine"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "matplotlib>=3.7",
+    "pydantic>=2.0", "jmstructural-common"]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.30", "plotly>=5.18"]
+test = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "coverage>=7.0",
+    "pytest-timeout>=2.1",
+    "nbval>=0.11",
+    "nbformat>=5.9",
+    "ipykernel>=6.0",
+    "jupyter-client>=8.0",
+    "matplotlib>=3.7",
+]
+api = ["fastapi>=0.100", "uvicorn[standard]>=0.20", "httpx>=0.25"]
+memos = ["handcalcs>=1.6", "forallpeople>=2.6"]
+
+[tool.setuptools.packages.find]
+where = ["DynamicsJm"]
+include = ["dynamicsjm*"]
+
+[tool.pytest.ini_options]
+testpaths = ["DynamicsJm/tests"]
+markers = [
+    "slow: tests con duracion alta (>5s)",
+    "integration: requieren entorno completo (matplotlib, scipy, etc.)",
+    "examples: ejecutan archivos de examples/*.py como subprocess",
+    "gpu: requieren GPU (futuros)",
+]
+addopts = "--strict-markers --ignore-glob=**/test_chopra_extras.py --ignore-glob=**/test_continuum_fem.py --ignore-glob=**/test_extensions.py --ignore-glob=**/test_roadmap.py --ignore-glob=**/test_v56.py --ignore-glob=**/smoke_test.py"
+norecursedirs = [".venv", "__pycache__"]
+
+[tool.coverage.run]
+source = ["dynamicsjm"]
+omit = [
+    "DynamicsJm/dynamicsjm/_brand.py",
+    "DynamicsJm/dynamicsjm/app/*",
+    "DynamicsJm/tests/*",
+    "DynamicsJm/examples/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+fail_under = 50
+show_missing = true
+
+[tool.uv.sources]
+jmstructural-common = { workspace = true }
