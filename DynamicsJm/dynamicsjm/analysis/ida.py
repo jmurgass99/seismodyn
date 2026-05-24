@@ -60,9 +60,13 @@ class IncrementalDynamicAnalysis:
         self.dt = dt
         self.t = np.arange(len(record_accel)) * dt
 
-    def run(self, pga_steps: List[float]) -> Dict:
+    def run(self, pga_steps: List[float], heights: Optional[np.ndarray] = None) -> Dict:
         """
         Runs the IDA by scaling the record to different PGA levels.
+
+        `heights` (alturas de entrepiso, MISMA unidad que los desplazamientos del
+        sistema) se pasa a get_max_summary para la deriva. Si None, usa el default
+        de story_drifts (3000 mm) — correcto solo si los desplazamientos están en mm.
         """
         results = []
         max_drifts = []
@@ -95,7 +99,7 @@ class IncrementalDynamicAnalysis:
             
             # Extract engineering metrics
             dyn_res = DynamicResults(self.t, u, v, a, self.system)
-            summary = dyn_res.get_max_summary()
+            summary = dyn_res.get_max_summary(heights)
             
             results.append({
                 "pga": pga,

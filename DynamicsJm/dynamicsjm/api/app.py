@@ -101,6 +101,64 @@ def api_sdof(inp: dict):
         raise HTTPException(400, str(exc))
 
 
+@router.post("/api/dynamics/ida")
+def api_ida(inp: dict):
+    """Análisis Dinámico Incremental (IDA) de un edificio cortante MDOF.
+
+    Espera: masses[], stiffnesses[] (igual longitud, 1..20 pisos),
+            [damping_ratio=0.05], [pga_steps=[0.1,...,1.0]] (≤25 niveles, g),
+            [duration=20], [dt=0.01], [seed=42].
+    Construye un edificio cortante + registro sintético (ruido × envolvente),
+    corre Newmark a cada nivel PGA y devuelve la curva IDA (PGA vs deriva máx).
+    """
+    import numpy as np
+    from dynamicsjm.systems.generators import BuildingGenerator
+    from dynamicsjm.analysis.ida import IncrementalDynamicAnalysis
+    try:
+        masses = [float(m) for m in inp["masses"]]
+        stiffnesses = [float(k) for k in inp["stiffnesses"]]
+        n = len(masses)
+        if not 1 <= n <= 20:
+            raise ValueError("masses: 1..20 pisos")
+        if len(stiffnesses) != n:
+            raise ValueError("masses y stiffnesses deben tener igual longitud")
+        zeta = float(inp.get("damping_ratio", 0.05))
+        pga_steps = sorted(float(p) for p in inp.get("pga_steps", [0.1, 0.2, 0.3, 0.5, 0.7, 1.0]))
+        if not 1 <= len(pga_steps) <= 25:
+            raise ValueError("pga_steps: 1..25 niveles")
+        duration = min(float(inp.get("duration", 20.0)), 60.0)
+        dt = float(inp.get("dt", 0.01))
+        seed = int(inp.get("seed", 42))
+        story_height = float(inp.get("story_height_m", 3.0))
+
+        system = BuildingGenerator.create_shear_building(n, masses, stiffnesses, zeta)
+        # Registro sintético: ruido gaussiano × envolvente Saragoni-Hart, pico=1g.
+        rng = np.random.default_rng(seed)
+        nt = max(int(duration / dt), 10)
+        t = np.arange(nt) * dt
+        env = np.clip((t / 2.0) * np.exp(1.0 - t / 2.0), 0.0, None)
+        accel = rng.standard_normal(nt) * env
+        accel = accel / (float(np.max(np.abs(accel))) or 1.0)
+
+        # heights en metros (los desplazamientos del solver SI están en m) → deriva ratio correcta.
+        data = IncrementalDynamicAnalysis(system, accel, dt).run(
+            pga_steps, heights=np.full(n, story_height)
+        )
+        pga_arr = [float(x) for x in data["pga_array"]]
+        drift_arr = [float(x) for x in data["drift_array"]]
+        collapse = next((p for p, d in zip(pga_arr, drift_arr) if d > 0.04), None)
+        return {
+            "pga_g": pga_arr,
+            "max_drift": drift_arr,
+            "collapse_pga_g": collapse,
+            "n_stories": n,
+        }
+    except KeyError as exc:
+        raise HTTPException(400, f"falta parámetro {exc}")
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, str(exc))
+
+
 def create_router() -> APIRouter:
     """Factory para uniformidad con el gateway."""
     return router
