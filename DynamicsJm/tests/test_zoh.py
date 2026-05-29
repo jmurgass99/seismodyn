@@ -80,3 +80,36 @@ class TestZOHResponseSpectrum:
         # Ambos métodos deben dar PGA-coherente — diferencias < 10% en pico.
         rel = np.abs(Sa_zoh - Sa_nm) / np.maximum(Sa_nm, 1e-9)
         assert float(np.max(rel)) < 0.10
+
+    def test_pseudo_relaciones_exactas(self):
+        """Sv = Sd·ω y Sa = Sd·ω² por construcción (ω = 2π/T), para T > 0.
+
+        Bloquea cualquier deriva futura entre las tres componentes del espectro
+        (pseudo-velocidad y pseudo-aceleración derivan del desplazamiento).
+        """
+        t = np.arange(0, 4.0, 0.01)
+        ag = _ricker(t) * 9.81
+        periods = np.linspace(0.2, 3.0, 25)
+        res = zoh_response_spectrum(ag, dt=0.01, periods=periods)
+        omega = 2.0 * np.pi / periods
+        assert np.allclose(res["Sv"], res["Sd"] * omega, rtol=1e-9, atol=1e-12)
+        assert np.allclose(res["Sa"], res["Sd"] * omega**2, rtol=1e-9, atol=1e-12)
+
+    def test_componentes_no_negativas(self):
+        """Sd, Sv y Sa son no negativas (máximos de valores absolutos)."""
+        t = np.arange(0, 4.0, 0.01)
+        ag = _ricker(t) * 9.81
+        periods = np.linspace(0.1, 3.0, 25)
+        res = zoh_response_spectrum(ag, dt=0.01, periods=periods)
+        assert np.all(res["Sd"] >= 0.0)
+        assert np.all(res["Sv"] >= 0.0)
+        assert np.all(res["Sa"] >= 0.0)
+
+    def test_input_cero_da_espectro_cero(self):
+        """Sin excitación, el espectro completo es cero en todos los periodos."""
+        res = zoh_response_spectrum(
+            np.zeros(500), dt=0.01, periods=np.array([0.3, 1.0, 2.5])
+        )
+        assert np.allclose(res["Sd"], 0.0)
+        assert np.allclose(res["Sv"], 0.0)
+        assert np.allclose(res["Sa"], 0.0)

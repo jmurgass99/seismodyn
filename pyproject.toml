@@ -11,7 +11,7 @@ dependencies = ["numpy>=1.24",
     "scipy>=1.10",
     "pandas>=2.0",
     "matplotlib>=3.7",
-    "pydantic>=2.0", "jmstructural-common"]
+    "pydantic>=2.0", "forallpeople>=2.6", "jmstructural-common"]
 
 [project.optional-dependencies]
 ui = ["streamlit>=1.30", "plotly>=5.18"]
