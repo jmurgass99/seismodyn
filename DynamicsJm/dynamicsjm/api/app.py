@@ -39,7 +39,7 @@ def root():
     }
 
 
-@router.post("/api/dynamics/ddbd")
+@router.post("/api/dynamics/ddbd", summary="Diseño sísmico directo basado en desplazamientos (DDBD - Priestley 2007)")
 def api_ddbd(inp: dict):
     """Diseño directo por desplazamientos DDBD (Priestley & Calvi).
 
@@ -75,7 +75,7 @@ def api_ddbd(inp: dict):
         raise HTTPException(400, str(exc))
 
 
-@router.post("/api/dynamics/sdof")
+@router.post("/api/dynamics/sdof", summary="Respuesta dinámica no lineal SDOF bajo acelerograma (Newmark / Wilson-theta)")
 def api_sdof(inp: dict):
     """Propiedades dinámicas de un sistema de 1 GDL (periodo, frecuencia).
 
@@ -101,7 +101,7 @@ def api_sdof(inp: dict):
         raise HTTPException(400, str(exc))
 
 
-@router.post("/api/dynamics/ida")
+@router.post("/api/dynamics/ida", summary="Análisis dinámico incremental (IDA) y curvas de capacidad sísmica")
 def api_ida(inp: dict):
     """Análisis Dinámico Incremental (IDA) de un edificio cortante MDOF.
 
