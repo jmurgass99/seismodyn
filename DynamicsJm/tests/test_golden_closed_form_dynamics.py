@@ -63,7 +63,7 @@ class TestStepResponseUndamped:
                 t_peak = π/ω_n = π/2 = 1.5707963267948966 s   [ASEVERADO]
 
         Presupuesto de discretización (Δt = T_n/400), MEDIDO, no ajustado:
-          - error en el VALOR del pico: 2.6e-9 m  → se exige 1e-6 m.
+          - error en el VALOR del pico: 2.6e-9 m  → se exige 1e-8 m.
           - error L∞ sobre toda la curva [0, 2T_n]: 2.84e-4 m → se exige
             5e-4 m.
         Los dos órdenes de diferencia NO son un error de código: Newmark
@@ -100,7 +100,7 @@ class TestStepResponseUndamped:
         assert np.max(np.abs(u - u_exact)) < 5e-4
 
         i_peak = int(np.argmax(u))
-        assert u[i_peak] == pytest.approx(u_max_exact, abs=1e-6)
+        assert u[i_peak] == pytest.approx(u_max_exact, abs=1e-8)
         # El instante del pico cae sobre un punto de malla: t_peak = T_n/2 y
         # dt = T_n/400 ⇒ índice 200 exacto.
         assert t[i_peak] == pytest.approx(t_peak_exact, abs=dt / 2.0)
@@ -133,7 +133,6 @@ class TestStepResponseUndamped:
         u = out["u"]
 
         assert float(np.max(u)) == pytest.approx(2.50, abs=1e-6)
-        # Media de la respuesta = u_st (la cosenoidal tiene media nula).
         t = np.arange(n) * dt
         u_exact = (P / k) * (1.0 - np.cos(2.0 * t))
         assert np.max(np.abs(u - u_exact)) < 1e-9
