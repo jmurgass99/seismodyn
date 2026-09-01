@@ -59,7 +59,10 @@ class IsolatorBilinearProps:
     Q_d: float                # fuerza característica (yield) [N]
     post_yield_ratio: float   # K_post / K_initial [adim]
     period_eff: float         # periodo efectivo bajo W [s]
-    damping_eff: float        # razón de amortiguamiento efectivo [adim]
+    damping_eff: float | None  # razon de amortiguamiento efectivo [adim].
+    """None = NO CALCULABLE (p.ej. D_d <= D_y). Antes se devolvia 0.0, que
+    es un valor de ingenieria creible y falso: 'sin amortiguamiento' no es
+    lo mismo que 'no se pudo calcular'."""
 
     def to_dict(self) -> dict[str, float]:
         return {
@@ -118,16 +121,48 @@ class ElastomericIsolator:
         """
         K_eff = self.required_keff(W, target_period)
         Q_d = self.qd_ratio * W
-        K_post = self.post_yield_ratio * self.geometry.horizontal_stiffness
-        K_initial = self.geometry.horizontal_stiffness
 
+        # CONVENIO LRB (corregido). G*A/T_r es la rigidez del CAUCHO, es decir
+        # la rigidez POST-FLUENCIA K_d. La rigidez inicial K_u la aporta el
+        # nucleo de plomo y es ~1/post_yield_ratio veces mayor.
+        #
+        # Antes estaba al reves (K_initial = G*A/T_r, K_post = 0.10*G*A/T_r), y
+        # la consecuencia se ve en el desplazamiento de fluencia:
+        #     invertido -> D_y = 55.3 mm
+        #     correcto  -> D_y =  5.5 mm
+        # El plomo de un LRB fluye entre 5 y 25 mm. 55 mm no es fluencia de
+        # plomo, es deformacion de caucho. Con el convenio invertido, las
+        # `etabs_link_properties` salian con las dos rigideces intercambiadas.
+        K_post = self.geometry.horizontal_stiffness
+        K_initial = K_post / self.post_yield_ratio
+
+        # D_d NO se fabrica. Antes, si el usuario no lo pasaba, se sintetizaba
+        # con (g/(2*pi)^2)*T*0.4 —un S_a supuesto de 0.4g que el propio docstring
+        # admitia que deberia venir del usuario— y el resultado salia como si
+        # fuera un dato suyo.
         if design_displacement is None:
-            # Estimación: D_d ≈ (g/(2π)²)·T·S_a/g con S_a/g ≈ 0.4
-            design_displacement = (GRAVITY / (2.0 * pi) ** 2) * target_period * 0.4
+            raise ValueError(
+                "design_displacement (D_d) es obligatorio: depende del espectro "
+                "del emplazamiento y no puede suponerse. Antes se sintetizaba "
+                "con S_a = 0.4g, lo que devolvia un beta_eff aparentemente "
+                "calculado a partir de un dato inventado."
+            )
+        if design_displacement <= 0:
+            raise ValueError("design_displacement debe ser > 0")
 
-        # Amortiguamiento efectivo β_eff = (2/π)·(Q_d·(D_d - D_y))/(K_eff·D_d²)
-        D_y = Q_d / max(K_initial - K_post, 1e-12)
-        damping_eff = 0.0
+        salto = K_initial - K_post
+        if salto <= 0:
+            raise ValueError(
+                f"K_initial ({K_initial:.4g}) no supera a K_post ({K_post:.4g}): "
+                f"sin salto de rigidez no hay fluencia y D_y no esta definido. "
+                f"Revisa post_yield_ratio."
+            )
+        D_y = Q_d / salto
+
+        # beta_eff = (2/pi)*(Q_d*(D_d - D_y))/(K_eff*D_d^2). Solo tiene sentido
+        # si el aislador ha fluido; si no, se declara NO CALCULABLE en vez de
+        # devolver 0.0, que se leeria como "no amortigua".
+        damping_eff = None
         if design_displacement > D_y:
             damping_eff = (2.0 / pi) * (
                 Q_d * (design_displacement - D_y)

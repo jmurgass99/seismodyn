@@ -127,6 +127,7 @@ def run_ida_isolated(
     record: np.ndarray,
     dt: float,
     im_range: List[float],
+    design_displacement: float,
     story_height: float = 3.0,
     m_base: float | None = None,
     collapse_drift: float = 0.04,
@@ -147,6 +148,11 @@ def run_ida_isolated(
         record: acelerograma del suelo (m/s^2).
         dt: paso de tiempo del registro [s].
         im_range: lista de PGA [g] a evaluar.
+        design_displacement: desplazamiento de diseno D_d del aislador [m].
+            OBLIGATORIO: depende del espectro del emplazamiento. Antes se
+            sintetizaba dentro de `bilinear_for` suponiendo S_a = 0.4g, de modo
+            que el beta_eff del aislador —y con el toda la respuesta del IDA—
+            descansaba sobre un dato inventado que nadie habia pedido.
         story_height: altura de entrepiso [m].
         m_base: masa de la losa de base [kg]. Si None, 5% de m_super.
         collapse_drift: drift limite para declarar colapso numerico.
@@ -162,7 +168,7 @@ def run_ida_isolated(
             ``collapsed``  : bool, True si algun step supero collapse_drift
     """
     # Calibrar aislador
-    props = isolator.bilinear_for(W_iso, target_period)
+    props = isolator.bilinear_for(W_iso, target_period, design_displacement)
 
     # Construir sistema 2-DOF
     system = _build_isolated_2dof(

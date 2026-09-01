@@ -45,8 +45,10 @@ def _zoh_step_response(ag: np.ndarray, dt: float, omega_n: float,
     if n == 0 or omega_n <= 0.0:
         return u, v, a
 
-    # Saturar amortiguamiento al rango subamortiguado (lo común en sismo).
-    z = zeta if zeta < 0.999 else 0.999
+    # El rango subamortiguado lo garantiza `_validar_amortiguamiento` en los
+    # llamadores publicos: aqui no se satura nada (esto es njit y no puede
+    # lanzar un error legible).
+    z = zeta
     wd = omega_n * np.sqrt(1.0 - z * z)
 
     e = np.exp(-z * omega_n * dt)
@@ -70,6 +72,27 @@ def _zoh_step_response(ag: np.ndarray, dt: float, omega_n: float,
     return u, v, a
 
 
+def _validar_amortiguamiento(damping: float) -> float:
+    """Rechaza amortiguamientos fuera del rango subamortiguado.
+
+    El nucleo ZOH resuelve la forma SUBAMORTIGUADA (omega_d = omega_n*sqrt(1-z^2))
+    y no es valida para z >= 1. Antes, `_zoh_step_response` saturaba en silencio
+    con ``z = zeta if zeta < 0.999 else 0.999``: con z = 5 devolvia numeros
+    plausibles calculados para z = 0.999, es decir, la respuesta de OTRO sistema.
+    Un dato de ingenieria fuera de rango se rechaza, no se sustituye por uno
+    creible.
+    """
+    z = float(damping)
+    if not (0.0 <= z < 1.0):
+        raise ValueError(
+            f"damping = {z} fuera del rango subamortiguado [0, 1). El solver ZOH "
+            f"resuelve omega_d = omega_n*sqrt(1-z^2) y no es aplicable a "
+            f"amortiguamiento critico o supercritico. Si el caso es real, hace "
+            f"falta la formulacion sobreamortiguada, que este modulo no implementa."
+        )
+    return z
+
+
 def zoh_sdof(ag: np.ndarray, dt: float, period: float,
              damping: float = 0.05) -> dict[str, np.ndarray]:
     """Resuelve un SDOF excitado por la base mediante ZOH exacto.
@@ -88,6 +111,7 @@ def zoh_sdof(ag: np.ndarray, dt: float, period: float,
         raise ValueError("period debe ser > 0")
     if dt <= 0:
         raise ValueError("dt debe ser > 0")
+    damping = _validar_amortiguamiento(damping)
     omega_n = 2.0 * np.pi / period
     u, v, a = _zoh_step_response(
         np.ascontiguousarray(ag, dtype=np.float64),
@@ -103,6 +127,7 @@ def zoh_response_spectrum(ag: np.ndarray, dt: float, periods: np.ndarray,
     Apto para generar espectros de respuesta a alta velocidad para
     DynamicsJm Pro (~ms con Numba JIT).
     """
+    damping = _validar_amortiguamiento(damping)
     periods = np.asarray(periods, dtype=float)
     Sd = np.zeros_like(periods)
     Sv = np.zeros_like(periods)

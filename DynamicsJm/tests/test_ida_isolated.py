@@ -53,7 +53,8 @@ class TestBuild2DOF:
 
     def test_basic_creation(self):
         iso = ElastomericIsolator(G=0.4e6, diameter=0.8, total_rubber_height=0.20)
-        props = iso.bilinear_for(W=M_SUPER * GRAVITY, target_period=2.5)
+        props = iso.bilinear_for(W=M_SUPER * GRAVITY, target_period=2.5,
+                                design_displacement=0.25)
         system = _build_isolated_2dof(
             m_super=M_SUPER, k_super=K_SUPER, zeta_super=ZETA_SUPER,
             isolator_props=props,
@@ -65,7 +66,8 @@ class TestBuild2DOF:
     def test_period_lengthening(self):
         """El periodo fundamental del sistema aislado debe ser mayor que el fijo."""
         iso = ElastomericIsolator(G=0.4e6, diameter=0.8, total_rubber_height=0.20)
-        props = iso.bilinear_for(W=M_SUPER * GRAVITY, target_period=2.5)
+        props = iso.bilinear_for(W=M_SUPER * GRAVITY, target_period=2.5,
+                                design_displacement=0.25)
         system = _build_isolated_2dof(
             m_super=M_SUPER, k_super=K_SUPER, zeta_super=ZETA_SUPER,
             isolator_props=props,
@@ -88,6 +90,7 @@ class TestIDAIsolated:
         im_range = [0.05, 0.1, 0.2]
 
         result = run_ida_isolated(
+            design_displacement=0.25,
             m_super=M_SUPER, k_super=K_SUPER, zeta_super=ZETA_SUPER,
             isolator=iso, W_iso=M_SUPER * GRAVITY, target_period=2.5,
             record=ag, dt=dt, im_range=im_range, story_height=STORY_H,
@@ -104,6 +107,7 @@ class TestIDAIsolated:
         im_range = [0.05, 0.15, 0.30]
 
         result = run_ida_isolated(
+            design_displacement=0.25,
             m_super=M_SUPER, k_super=K_SUPER, zeta_super=ZETA_SUPER,
             isolator=iso, W_iso=M_SUPER * GRAVITY, target_period=2.5,
             record=ag, dt=dt, im_range=im_range, story_height=STORY_H,
@@ -122,6 +126,7 @@ class TestIDAIsolated:
         iso = ElastomericIsolator(G=0.4e6, diameter=0.8, total_rubber_height=0.20)
 
         result = run_ida_isolated(
+            design_displacement=0.25,
             m_super=M_SUPER, k_super=K_SUPER, zeta_super=ZETA_SUPER,
             isolator=iso, W_iso=M_SUPER * GRAVITY, target_period=2.5,
             record=ag, dt=dt, im_range=[0.1, 0.2, 0.3], story_height=STORY_H,
@@ -140,6 +145,7 @@ class TestIsolatedVsFixed:
         im_range = [0.1, 0.2, 0.3]
 
         result_iso = run_ida_isolated(
+            design_displacement=0.25,
             m_super=M_SUPER, k_super=K_SUPER, zeta_super=ZETA_SUPER,
             isolator=iso, W_iso=M_SUPER * GRAVITY, target_period=2.5,
             record=ag, dt=dt, im_range=im_range, story_height=STORY_H,
@@ -171,6 +177,7 @@ class TestIsolatedVsFixed:
         im_range = [0.1, 0.2]
 
         result_iso = run_ida_isolated(
+            design_displacement=0.25,
             m_super=M_SUPER, k_super=K_SUPER, zeta_super=ZETA_SUPER,
             isolator=iso, W_iso=M_SUPER * GRAVITY, target_period=2.5,
             record=ag, dt=dt, im_range=im_range, story_height=STORY_H,
@@ -199,6 +206,7 @@ class TestEdgeCases:
         iso = ElastomericIsolator(G=0.4e6, diameter=0.8, total_rubber_height=0.20)
         with pytest.raises(ValueError, match="PGA = 0"):
             run_ida_isolated(
+            design_displacement=0.25,
                 m_super=M_SUPER, k_super=K_SUPER, zeta_super=ZETA_SUPER,
                 isolator=iso, W_iso=M_SUPER * GRAVITY, target_period=2.5,
                 record=ag, dt=0.01, im_range=[0.1], story_height=STORY_H,
