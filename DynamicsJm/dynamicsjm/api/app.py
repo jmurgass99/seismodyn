@@ -12,8 +12,6 @@ except ImportError as exc:  # pragma: no cover
 from jmstructural_common.brand import brand_for
 from jmstructural_common.validation import require_positive
 
-import dynamicsjm as djm
-
 _BRAND = brand_for(
     "dynamicsjm", name="DynamicsJm",
     tagline="Dinámica estructural: Newmark, IDA, pushover, DDBD",
@@ -46,6 +44,7 @@ def api_ddbd(inp: dict):
     Espera: n_stories, masses[], heights[], [target_drift=0.025],
             [mu_target=3.0], [building_type='frame'].
     """
+    import dynamicsjm as djm
     try:
         n = int(inp["n_stories"])
         masses = list(inp["masses"])
@@ -81,11 +80,12 @@ def api_sdof(inp: dict):
 
     Espera: mass, stiffness, [damping_ratio=0.05].
     """
+    from dynamicsjm.systems.sdof import SDOFSystem
     try:
         mass = require_positive(float(inp["mass"]), "mass")
         stiffness = require_positive(float(inp["stiffness"]), "stiffness")
         zeta = float(inp.get("damping_ratio", 0.05))
-        system = djm.SDOFSystem(mass=mass, stiffness=stiffness, damping_ratio=zeta)
+        system = SDOFSystem(mass=mass, stiffness=stiffness, damping_ratio=zeta)
         wn = float(system.omega_n)
         wd = wn * math.sqrt(max(0.0, 1.0 - zeta ** 2))
         return {

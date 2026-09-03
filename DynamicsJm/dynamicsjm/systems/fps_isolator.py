@@ -23,12 +23,16 @@ class FPSInput:
     design_displacement_m: float = 0.20
 
 
+VALIDATION_LEVEL = "experimental"
+
+
 @dataclass(frozen=True)
 class FPSResult:
     K_eff_kN_per_m: float
     T_eff_s: float
     yield_force_kN: float
     damping_eff: float            # ξ_eff por método ASCE 7-22 §17.2.8
+    validation_level: str = "experimental"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -36,10 +40,12 @@ class FPSResult:
             "T_eff_s": self.T_eff_s,
             "yield_force_kN": self.yield_force_kN,
             "damping_eff": self.damping_eff,
+            "validation_level": self.validation_level,
         }
 
 
 def evaluate_fps(inp: FPSInput) -> FPSResult:
+    """[ESTADO: EXPERIMENTAL] Aisladores de péndulo de fricción FPS (ASCE 7-22 §17.2.8)."""
     if inp.W_kN <= 0 or inp.radius_curvature_m <= 0:
         raise ValueError("W y R deben ser > 0")
     W = inp.W_kN
