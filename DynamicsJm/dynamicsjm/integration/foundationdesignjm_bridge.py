@@ -85,7 +85,7 @@ def _bearing_capacity_drained(B, L, D_f, gamma_soil, c, phi_deg, gamma_R):
     return R_ult / gamma_R
 
 
-def verify_foundations_vs_reactions(footings, reactions):
+def verify_foundations_vs_reactions(footings: list[FootingGeometry], reactions: list[SupportReaction]):
     """Verifica zapatas contra las reacciones del analisis sismico.
 
     Args:
