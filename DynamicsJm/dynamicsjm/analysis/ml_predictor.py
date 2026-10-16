@@ -27,10 +27,54 @@ class DriftMLPredictor:
 
     # --------------- Feature engineering ---------------
     @staticmethod
-    def features(n_stories: int, T1: float, total_mass: float,
-                 base_shear_capacity: float, pga: float) -> np.ndarray:
-        return np.array([n_stories, T1, total_mass / 1e3,
-                         base_shear_capacity / 1e3, pga], dtype=float)
+    def features(
+        n_stories: int,
+        T1: float,
+        total_mass: float,
+        base_shear_capacity: float,
+        pga: float,
+        *,
+        mass_unit: str = "kg",
+        force_unit: str = "N",
+    ) -> np.ndarray:
+        """Build the 5-element feature vector ``[n_stories, T1_s, total_mass_t, Vb_cap_kN, pga_g]``.
+
+        Parameters
+        ----------
+        n_stories : int
+            Number of stories [-].
+        T1 : float
+            Fundamental period [s].
+        total_mass : float
+            Total seismic mass in ``mass_unit`` (default ``"kg"``; also accepts ``"t"``).
+        base_shear_capacity : float
+            Base shear capacity in ``force_unit`` (default ``"N"``; also accepts ``"kN"``).
+        pga : float
+            Peak ground acceleration [g].
+        mass_unit : {"kg", "t"}, default "kg"
+            Unit of ``total_mass``.
+        force_unit : {"N", "kN"}, default "N"
+            Unit of ``base_shear_capacity``.
+        """
+        if mass_unit == "kg":
+            mass_t = float(total_mass) / 1e3
+        elif mass_unit == "t":
+            mass_t = float(total_mass)
+        else:
+            raise ValueError(
+                f"mass_unit no soportada: {mass_unit!r}. Esperado 'kg' o 't'."
+            )
+
+        if force_unit == "N":
+            vb_kN = float(base_shear_capacity) / 1e3
+        elif force_unit == "kN":
+            vb_kN = float(base_shear_capacity)
+        else:
+            raise ValueError(
+                f"force_unit no soportada: {force_unit!r}. Esperado 'N' o 'kN'."
+            )
+
+        return np.array([n_stories, T1, mass_t, vb_kN, pga], dtype=float)
 
     # --------------- Synthetic training set ---------------
     @staticmethod
@@ -72,12 +116,32 @@ class DriftMLPredictor:
         return self
 
     # --------------- Inference ---------------
-    def predict(self, n_stories: int, T1: float, total_mass: float,
-                base_shear_capacity: float, pga: float) -> Dict:
+    def predict(
+        self,
+        n_stories: int,
+        T1: float,
+        total_mass: float,
+        base_shear_capacity: float,
+        pga: float,
+        *,
+        mass_unit: str = "kg",
+        force_unit: str = "N",
+    ) -> Dict:
+        """Predict maximum interstory drift ratio.
+
+        Parameters
+        ----------
+        total_mass : float
+            Total seismic mass in ``mass_unit`` (default ``"kg"``; also accepts ``"t"``).
+        base_shear_capacity : float
+            Base shear capacity in ``force_unit`` (default ``"N"``; also accepts ``"kN"``).
+        """
         if not self.fitted:
             self.fit()
-        x = self.features(n_stories, T1, total_mass,
-                          base_shear_capacity, pga).reshape(1, -1)
+        x = self.features(
+            n_stories, T1, total_mass, base_shear_capacity, pga,
+            mass_unit=mass_unit, force_unit=force_unit,
+        ).reshape(1, -1)
         xs = self._scaler.transform(x)
         drift_pred = float(self._model.predict(xs)[0])
         return {
@@ -86,6 +150,12 @@ class DriftMLPredictor:
                          "moderate" if drift_pred < 0.012 else
                          "high"     if drift_pred < 0.020 else "extreme"),
             "exceeds_1pct_limit": drift_pred > 0.010,
+            "input_units": {
+                "T1": "s",
+                "total_mass": mass_unit,
+                "base_shear_capacity": force_unit,
+                "pga": "g",
+            },
         }
 
     def feature_importance(self) -> Dict[str, float]:
