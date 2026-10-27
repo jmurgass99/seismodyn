@@ -34,13 +34,14 @@ _IDS = [p.name for p in _EXAMPLES]
 @pytest.mark.examples
 @pytest.mark.slow
 @pytest.mark.parametrize("example_path", _EXAMPLES, ids=_IDS)
-def test_example_runs_clean(example_path: Path) -> None:
+def test_example_runs_clean(example_path: Path, tmp_path: Path) -> None:
     """Cada example.py debe terminar con exit 0 en <= 60s."""
     if example_path.name in _SKIP_EXAMPLES:
         pytest.skip(f"Marcado como no-CI: {example_path.name}")
     env = os.environ.copy()
     env["MPLBACKEND"] = "Agg"
     env.setdefault("PYTHONUTF8", "1")
+    env["JM_EXAMPLES_OUT_DIR"] = str(tmp_path)
     try:
         result = subprocess.run(
             [sys.executable, str(example_path)],

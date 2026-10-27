@@ -81,7 +81,8 @@ def main():
     ax[1].grid(True)
     ax[1].legend()
 
-    out = os.path.join(ROOT, "mrsa_demo.png")
+    # JM_EXAMPLES_OUT_DIR: los tests escriben en tmp (antes reescribian el PNG versionado).
+    out = os.path.join(os.environ.get("JM_EXAMPLES_OUT_DIR") or ROOT, "mrsa_demo.png")
     fig.tight_layout()
     fig.savefig(out, dpi=110)
     print(f"\nSaved {out}")
