@@ -1,4 +1,4 @@
-# DynamicsJm — Testing Guide
+# SeismoDyn — Testing Guide
 
 ## Markers disponibles
 

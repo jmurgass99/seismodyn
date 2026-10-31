@@ -1,6 +1,6 @@
 # Direct Displacement-Based Design (DDBD)
 
-> Implementación: `dynamicsjm.services.ddbd.design_ddbd`
+> Implementación: `seismodyn.services.ddbd.design_ddbd`
 > Referencia: Priestley, M.J.N., Calvi, G.M., Kowalsky, M.J. (2007).
 > *Displacement-Based Seismic Design of Structures*. IUSS Press.
 
@@ -50,7 +50,7 @@ $$F_i = V_b \cdot \frac{m_i \Delta_i}{\sum m_j \Delta_j}$$
 ## Ejemplo de uso
 
 ```python
-from dynamicsjm.services.ddbd import DDBDInput, design_ddbd
+from seismodyn.services.ddbd import DDBDInput, design_ddbd
 
 inp = DDBDInput(
     n_stories=4,

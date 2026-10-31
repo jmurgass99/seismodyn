@@ -1,6 +1,6 @@
 # Pushover (NSP) — Método N2 (Fajfar)
 
-> Implementación: `dynamicsjm.analysis.pushover.PushoverN2`
+> Implementación: `seismodyn.analysis.pushover.PushoverN2`
 > Referencia: Fajfar, P. (2000). *A nonlinear analysis method for performance-based
 > seismic design*. Earthquake Spectra, 16(3), 573-592.
 > EC8-1 Annex B.
@@ -49,7 +49,7 @@ Comparar $d_t = \Gamma \cdot d_t^*$ contra capacidad $\Delta_{u}$ del pushover.
 ## Ejemplo de uso
 
 ```python
-from dynamicsjm.analysis.pushover import PushoverN2
+from seismodyn.analysis.pushover import PushoverN2
 
 n2 = PushoverN2(
     capacity_curve=(deltas, base_shears),  # del análisis MDOF

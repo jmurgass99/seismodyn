@@ -1,67 +1,62 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dynamicsjm"
-version = "5.6.0"
-description = "Structural dynamics + PBEE + base isolation engine"
+name = "seismodyn"
+version = "5.2.0"
+description = "Structural dynamics engine: SDOF/MDOF, Newmark and direct integration, modal analysis, response spectra by code, pushover and N2, IDA, base isolation, TMD, PBEE and fragility."
+readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.24",
+license = { text = "MIT" }
+authors = [{ name = "Jesús Murgas" }]
+keywords = ["structural-dynamics", "earthquake-engineering", "newmark", "response-spectrum", "pushover", "ida", "base-isolation", "pbee", "eurocode-8", "asce-7", "nsr-10"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy>=1.24",
     "scipy>=1.10",
     "pandas>=2.0",
     "matplotlib>=3.7",
-    "pydantic>=2.0", "forallpeople>=2.6", "jmstructural-common"]
+    "pydantic>=2.0",
+    "forallpeople>=2.6",
+]
 
 [project.optional-dependencies]
 ui = ["streamlit>=1.30", "plotly>=5.18"]
-test = [
-    "pytest>=7.0",
-    "pytest-cov>=4.0",
-    "coverage>=7.0",
-    "pytest-timeout>=2.1",
-    "nbval>=0.11",
-    "nbformat>=5.9",
-    "ipykernel>=6.0",
-    "jupyter-client>=8.0",
-    "matplotlib>=3.7",
-]
+ml = ["scikit-learn>=1.3"]
+test = ["pytest>=7.0", "pytest-cov>=4.0", "coverage>=7.0", "pytest-timeout>=2.1"]
 api = ["fastapi>=0.100", "uvicorn[standard]>=0.20", "httpx>=0.25"]
-memos = ["handcalcs>=1.6", "forallpeople>=2.6"]
+memos = ["handcalcs>=1.6"]
+
+[project.urls]
+Homepage = "https://github.com/jmurgass99/seismodyn"
+Repository = "https://github.com/jmurgass99/seismodyn"
+Issues = "https://github.com/jmurgass99/seismodyn/issues"
 
 [tool.setuptools.packages.find]
-where = ["DynamicsJm"]
-include = ["dynamicsjm*"]
+where = ["."]
+include = ["seismodyn*"]
 
 [tool.pytest.ini_options]
-testpaths = ["DynamicsJm/tests"]
+testpaths = ["tests"]
 markers = [
-    "slow: tests con duracion alta (>5s)",
-    "integration: requieren entorno completo (matplotlib, scipy, etc.)",
-    "examples: ejecutan archivos de examples/*.py como subprocess",
-    "gpu: requieren GPU (futuros)",
+    "slow: tests lentos (IDA, FEM continuo)",
+    "integration: integración entre módulos",
+    "characterization: captura el estado actual de la implementación, no un valor normativo",
+    "experimental: funcionalidad declarada experimental",
+    "api: endpoints REST",
 ]
-addopts = "--strict-markers --ignore-glob=**/test_chopra_extras.py --ignore-glob=**/test_continuum_fem.py --ignore-glob=**/test_extensions.py --ignore-glob=**/test_roadmap.py --ignore-glob=**/test_v56.py --ignore-glob=**/smoke_test.py"
-norecursedirs = [".venv", "__pycache__"]
 
 [tool.coverage.run]
-source = ["dynamicsjm"]
-omit = [
-    "DynamicsJm/dynamicsjm/_brand.py",
-    "DynamicsJm/dynamicsjm/app/*",
-    "DynamicsJm/tests/*",
-    "DynamicsJm/examples/*",
-]
-
-[tool.coverage.report]
-exclude_lines = [
-    "pragma: no cover",
-    "raise NotImplementedError",
-    "if __name__ == .__main__.:",
-    "if TYPE_CHECKING:",
-]
-fail_under = 50
-show_missing = true
-
-[tool.uv.sources]
-jmstructural-common = { workspace = true }
+source = ["seismodyn"]
+branch = true
+omit = ["*/__pycache__/*", "*/_brand.py", "*/_common/*"]
