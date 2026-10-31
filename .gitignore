@@ -62,3 +62,7 @@ Documentos de referencia */
 # herramientas locales de agentes
 .claude-flow/
 .claude/
+
+# artefactos generados por tests/ejemplos
+dynamics_session.log
+mrsa_demo.png
