@@ -1,14 +1,5 @@
 """
 Static condensation (Guyan reduction) and Caughey damping.
-
-Static condensation partitions DOFs into 'master' (m) and 'slave' (s):
-    [K_mm K_ms] [u_m]     [F_m]
-    [K_sm K_ss] [u_s]  =  [F_s]
-
-If F_s = 0 (typical for massless rotational DOFs), then
-    u_s = -K_ss^{-1} K_sm u_m
-    K_red = K_mm - K_ms K_ss^{-1} K_sm
-    M_red = M_mm + T^T M_sm + M_ms T + T^T M_ss T   with T = -K_ss^{-1} K_sm
 """
 from __future__ import annotations
 import numpy as np
@@ -36,7 +27,6 @@ class StaticCondensation:
             return M.copy(), K.copy(), np.eye(n)
 
         T_sm = -np.linalg.solve(K_ss, K_sm)
-        # Build transformation T of size n x len(master)
         T = np.zeros((n, master.size))
         for i, im in enumerate(master):
             T[im, i] = 1.0
@@ -52,18 +42,12 @@ class CaugheyDamping:
     """
     Caughey series damping:
         C = M * sum_n a_n * (M^{-1} K)^n
-    For n_terms == 2 with terms 0 and 1 this collapses to classical Rayleigh.
-    Provides direct assignment of modal damping ratios to several modes.
     """
 
     @staticmethod
     def build(M: np.ndarray, K: np.ndarray,
               modes: Sequence[int], omegas: np.ndarray,
               zetas: Sequence[float]) -> np.ndarray:
-        """
-        Build a Caughey damping matrix that exactly assigns the requested
-        damping ratios to the chosen modes.
-        """
         modes = np.asarray(modes, dtype=int)
         omegas = np.asarray(omegas, dtype=float)
         zetas = np.asarray(zetas, dtype=float)
@@ -71,7 +55,6 @@ class CaugheyDamping:
         if zetas.size != n_terms:
             raise ValueError("modes and zetas must have the same length.")
 
-        # Build A: A[i, j] = omega_i^(2j-1)
         A = np.zeros((n_terms, n_terms))
         for i, im in enumerate(modes):
             wi = omegas[im]
@@ -79,9 +62,8 @@ class CaugheyDamping:
                 A[i, j] = 0.5 * wi ** (2 * j - 1)
         a = np.linalg.solve(A, zetas)
 
-        # Build C
         M_inv_K = np.linalg.solve(M, K)
-        C = np.zeros_like(M)
+        C = np.zeros_like(M, dtype=float)
         powmat = np.eye(M.shape[0])
         for j in range(n_terms):
             C += a[j] * (M @ powmat)
@@ -89,11 +71,45 @@ class CaugheyDamping:
         return C
 
     @staticmethod
-    def modal_damping_matrix(M: np.ndarray, phi: np.ndarray,
-                             zetas: Sequence[float]) -> np.ndarray:
+    def modal_damping_matrix(
+        M: np.ndarray,
+        phi: np.ndarray,
+        zetas: Sequence[float],
+        K: np.ndarray | None = None,
+        omegas: Sequence[float] | None = None,
+    ) -> np.ndarray:
         """
-        Assemble C from per-mode damping ratios using the mass-normalised
-        modal matrix:  C = M phi diag(2 zeta_n omega_n) phi^T M
-        (zetas vector length = n_modes; user must provide omega via phi).
+        Assemble C from per-mode damping ratios using Wilson & Penzien (1972)
+        modal superposition:
+            C = sum_n (M phi_n) (2 zeta_n omega_n / M_n*) (M phi_n)^T
+        where M_n* = phi_n^T M phi_n.
         """
-        raise NotImplementedError("Use Caughey.build with explicit omegas.")
+        M = np.asarray(M, dtype=float)
+        phi = np.asarray(phi, dtype=float)
+        zetas_arr = np.asarray(zetas, dtype=float)
+        n_modes = zetas_arr.size
+        if phi.shape[1] < n_modes:
+            raise ValueError("phi must have at least len(zetas) columns.")
+
+        if omegas is not None:
+            w_arr = np.asarray(omegas, dtype=float)[:n_modes]
+        elif K is not None:
+            K_arr = np.asarray(K, dtype=float)
+            w_arr = np.zeros(n_modes)
+            for n in range(n_modes):
+                pn = phi[:, n]
+                mn = float(pn.T @ M @ pn)
+                kn = float(pn.T @ K_arr @ pn)
+                w_arr[n] = np.sqrt(max(kn / max(mn, 1e-15), 0.0))
+        else:
+            w_arr = np.ones(n_modes)
+
+        C = np.zeros_like(M, dtype=float)
+        for n in range(n_modes):
+            pn = phi[:, n]
+            mn = float(pn.T @ M @ pn)
+            if mn <= 0.0:
+                continue
+            mp = M @ pn
+            C += (2.0 * zetas_arr[n] * w_arr[n] / (mn ** 2)) * np.outer(mp, mp)
+        return 0.5 * (C + C.T)

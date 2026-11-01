@@ -46,6 +46,9 @@ Issues = "https://github.com/jmurgass99/seismodyn/issues"
 where = ["."]
 include = ["seismodyn*"]
 
+[tool.setuptools.package-data]
+seismodyn = ["py.typed"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
@@ -54,6 +57,7 @@ markers = [
     "characterization: captura el estado actual de la implementación, no un valor normativo",
     "experimental: funcionalidad declarada experimental",
     "api: endpoints REST",
+    "examples: ejemplos ejecutables del repositorio",
 ]
 
 [tool.coverage.run]

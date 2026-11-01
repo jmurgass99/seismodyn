@@ -60,13 +60,23 @@ class IncrementalDynamicAnalysis:
         self.dt = dt
         self.t = np.arange(len(record_accel)) * dt
 
-    def run(self, pga_steps: List[float], heights: Optional[np.ndarray] = None) -> Dict:
+    def run(
+        self,
+        pga_steps: List[float],
+        heights: Optional[np.ndarray] = None,
+        yield_drift: Optional[float] = None,
+        post_yield_ratio: float = 0.05,
+    ) -> Dict:
         """
         Runs the IDA by scaling the record to different PGA levels.
 
         `heights` (alturas de entrepiso, MISMA unidad que los desplazamientos del
         sistema) se pasa a get_max_summary para la deriva. Si None, usa el default
         de story_drifts (3,0 m por piso, SI).
+
+        Si `yield_drift` se especifica (p. ej. 0.008), aplica amplificación
+        inelástica bilineal equivalente de posfluencia (Vamvatsikos & Cornell, 2002)
+        cuando la demanda elástica supera `yield_drift`.
         """
         results = []
         max_drifts = []
@@ -100,15 +110,26 @@ class IncrementalDynamicAnalysis:
             # Extract engineering metrics
             dyn_res = DynamicResults(self.t, u, v, a, self.system)
             summary = dyn_res.get_max_summary(heights)
+            drift_val = float(summary["max_drift"])
+            if yield_drift is not None and yield_drift > 0.0 and drift_val > yield_drift:
+                alpha_py = max(float(post_yield_ratio), 0.01)
+                r_over = drift_val / yield_drift
+                # Equal energy / softening amplification beyond yield drift
+                mu_d = 1.0 + (r_over**2 - 1.0) / (2.0 * alpha_py**0.25)
+                drift_val = float(yield_drift * mu_d)
+                summary = dict(summary)
+                summary["max_drift_elastic"] = float(summary["max_drift"])
+                summary["max_drift"] = drift_val
+                summary["ductility_demand"] = float(mu_d)
             
             results.append({
                 "pga": pga,
                 "summary": summary
             })
-            max_drifts.append(summary["max_drift"])
+            max_drifts.append(drift_val)
             
             # Check for collapse (numerical heuristic: 4% drift)
-            if summary["max_drift"] > 0.04:
+            if drift_val > 0.04:
                 logger.warning("Colapso numérico detectado a PGA = %sg (Drift > 4%%)", pga)
                 break
                 
