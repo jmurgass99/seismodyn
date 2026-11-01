@@ -1,6 +1,6 @@
 """Jerarquía de excepciones tipadas de SeismoDyn.
 
-Permite al caller (GUI, REST API, AI Copilot) diferenciar la naturaleza
+Permite al caller (GUI, REST API) diferenciar la naturaleza
 del fallo y reaccionar apropiadamente:
 
     try:

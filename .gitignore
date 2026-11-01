@@ -60,8 +60,6 @@ Documentos de referencia */
 *.sqlite3
 
 # herramientas locales de agentes
-.claude-flow/
-.claude/
 
 # artefactos generados por tests/ejemplos
 dynamics_session.log

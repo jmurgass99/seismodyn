@@ -163,4 +163,4 @@ print(res["base_shear"], res["u_comb"])
 ```
 
 ---
-**Desarrollado por Antigravity para SeismoDyn Suite.**
+**Desarrollado para SeismoDyn Suite.**
