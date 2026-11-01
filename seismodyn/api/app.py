@@ -33,7 +33,12 @@ def root():
     return {
         "name": _BRAND.name,
         "tagline": _BRAND.tagline,
-        "endpoints": ["/api/dynamics/ddbd", "/api/dynamics/sdof", "/api/dynamics/ida"],
+        "endpoints": [
+            "/api/dynamics/ddbd",
+            "/api/dynamics/sdof",
+            "/api/dynamics/ida",
+            "/api/dynamics/frame-earthquake",
+        ],
     }
 
 
@@ -103,14 +108,7 @@ def api_sdof(inp: dict):
 
 @router.post("/api/dynamics/ida", summary="Análisis dinámico incremental (IDA) y curvas de capacidad sísmica")
 def api_ida(inp: dict):
-    """Análisis Dinámico Incremental (IDA) de un edificio cortante MDOF.
-
-    Espera: masses[], stiffnesses[] (igual longitud, 1..20 pisos),
-            [damping_ratio=0.05], [pga_steps=[0.1,...,1.0]] (≤25 niveles, g),
-            [duration=20], [dt=0.01], [seed=42].
-    Construye un edificio cortante + registro sintético (ruido × envolvente),
-    corre Newmark a cada nivel PGA y devuelve la curva IDA (PGA vs deriva máx).
-    """
+    """Análisis Dinámico Incremental (IDA) de un edificio cortante MDOF."""
     import numpy as np
     from seismodyn.systems.generators import BuildingGenerator
     from seismodyn.analysis.ida import IncrementalDynamicAnalysis
@@ -132,7 +130,6 @@ def api_ida(inp: dict):
         story_height = float(inp.get("story_height_m", 3.0))
 
         system = BuildingGenerator.create_shear_building(n, masses, stiffnesses, zeta)
-        # Registro sintético: ruido gaussiano × envolvente Saragoni-Hart, pico=1g.
         rng = np.random.default_rng(seed)
         nt = max(int(duration / dt), 10)
         t = np.arange(nt) * dt
@@ -140,7 +137,6 @@ def api_ida(inp: dict):
         accel = rng.standard_normal(nt) * env
         accel = accel / (float(np.max(np.abs(accel))) or 1.0)
 
-        # heights en metros (los desplazamientos del solver SI están en m) → deriva ratio correcta.
         data = IncrementalDynamicAnalysis(system, accel, dt).run(
             pga_steps, heights=np.full(n, story_height)
         )
@@ -155,6 +151,53 @@ def api_ida(inp: dict):
         }
     except KeyError as exc:
         raise HTTPException(400, f"falta parámetro {exc}")
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, str(exc))
+
+
+@router.post("/api/dynamics/frame-earthquake", summary="Simulación sísmica 2D/3D con GeometryMapping y Newmark-beta")
+def api_frame_earthquake(inp: dict):
+    """Resuelve un pórtico semántico subdividido mediante GeometryMapping bajo acelerograma."""
+    from seismodyn.fem.geometry_mapping import (
+        SemanticFrameModel,
+        solve_frame_earthquake_newmark,
+    )
+    try:
+        raw_pts = inp.get("points") or {
+            "1": [2.5, 0.0, 0.0], "2": [7.5, 0.0, 0.0],
+            "3": [2.5, 0.0, 3.0], "4": [7.5, 0.0, 3.0],
+            "5": [2.5, 0.0, 6.0], "6": [7.5, 0.0, 6.0],
+            "7": [2.5, 0.0, 9.0], "8": [7.5, 0.0, 9.0],
+        }
+        raw_lines = inp.get("lines") or {
+            "1": [1, 3], "2": [3, 5], "3": [5, 7],
+            "4": [2, 4], "5": [4, 6], "6": [6, 8],
+            "7": [3, 4], "8": [5, 6], "9": [7, 8],
+        }
+        raw_supp = inp.get("supports") or {"1": [True, True, True], "2": [True, True, True]}
+        raw_mass = inp.get("nodal_masses_kg") or {
+            "3": 7650.0, "4": 7650.0,
+            "5": 7650.0, "6": 7650.0,
+            "7": 7650.0, "8": 7650.0,
+        }
+        divisions = int(inp.get("divisions", 5))
+        dt = float(inp.get("dt", 0.02))
+        zeta = float(inp.get("damping_ratio", 0.05))
+        ag = [float(a) for a in inp.get("ground_acceleration", [0.0, 1.5, -1.2, 0.8, -0.4, 0.0])]
+
+        model = SemanticFrameModel(
+            points={int(k): (float(v[0]), float(v[1]), float(v[2])) for k, v in raw_pts.items()},
+            lines={int(k): (int(v[0]), int(v[1])) for k, v in raw_lines.items()},
+            supports={int(k): (bool(v[0]), bool(v[1]), bool(v[2])) for k, v in raw_supp.items()},
+            nodal_masses_kg={int(k): float(v) for k, v in raw_mass.items()},
+            divisions=divisions,
+        )
+        return solve_frame_earthquake_newmark(
+            model=model,
+            ground_accel_m_s2=ag,
+            dt=dt,
+            damping_ratio=zeta,
+        )
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(400, str(exc))
 

@@ -1,0 +1,23 @@
+{
+  "name": "@seismodyn/web",
+  "version": "1.0.0",
+  "description": "Ultralight VanJS + Three.js + WebAssembly interactive seismic frame analyzer with GeometryMapping and hybrid FastAPI bridge",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview --open",
+    "test": "vitest run",
+    "build:wasm": "emcc ./src/solver/cpp/frameSolver.cpp -o ./src/solver/cpp/built/frameSolver.wasm -O3 -s STANDALONE_WASM --no-entry -s EXPORTED_FUNCTIONS=_newmarkEffectiveStiffness,_beamFlexuralStiffness"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "vanjs-core": "^1.5.2"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.5"
+  }
+}
