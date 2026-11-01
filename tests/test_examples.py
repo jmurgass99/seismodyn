@@ -47,6 +47,8 @@ def test_example_runs_clean(example_path: Path, tmp_path: Path) -> None:
             [sys.executable, str(example_path)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=100,
             env=env,
             cwd=str(example_path.parent.parent),
