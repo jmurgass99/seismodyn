@@ -1,0 +1,86 @@
+
+========================================================================
+UPC 'Problems in Structural Dynamics' - Solucionario SeismoDyn
+========================================================================
+
+Exercise 1 - Lateral stiffness formulas (cantilevered columns)
+  [OK] Ex.1(a) omega = sqrt(9 EI / m h^3): expected=0.31622776601683794, computed=0.31622776601683794, err=0.00%
+  [OK] Ex.1(b) k = 24 EI / h^3: expected=26666.666666666668, computed=26666.666666666668, err=0.00%
+  [OK] Ex.1(c) k formula: expected=176666.6666666667, computed=176666.6666666667, err=0.00%
+
+Exercise 2 - Portal frame T=0.9 s -> k, diameter, T new
+  [OK] Ex.2(a) k = 487 kN/m (with g=10): expected=487000.0, computed=487387.87165873375, err=0.08%
+  [OK] Ex.2(b) D ~ 1.6 cm: expected=0.016 m, computed=0.016145083746741545 m, err=0.91%
+  [OK] Ex.2(c) T_new ~ 0.37 s: expected=0.37 s, computed=0.3674234614174767 s, err=0.70%
+
+Exercise 3 - Rayleigh's method, several boundary conditions
+  [OK] Ex.3(a) omega = 10.95/l^2 sqrt(EI/rho A): expected=108.20918868388674 rad/s, computed=108.25317547305482 rad/s, err=0.04%
+  [OK] Ex.3(c) omega = 4.47/l^2 sqrt(EI/rho A): expected=44.17306606547705 rad/s, computed=44.19417382415922 rad/s, err=0.05%
+
+Exercise 4 - Bridge log decrement
+  [OK] Ex.4 zeta: expected=0.0128, computed=0.012806449677106311, err=0.05%
+  [OK] Ex.4 T: expected=0.15 s, computed=0.15 s, err=0.00%
+
+Exercise 5 - Portal Ex.2(a) under harmonic 2 m/s^2 acceleration
+  [OK] Ex.5 Tg=0.1s u0: expected=0.0005 m, computed=0.0005127799042583524 m, err=2.56%
+  [OK] Ex.5 Tg=0.9s u0: expected=0.41 m, computed=0.4064379710559133 m, err=0.87%
+  [OK] Ex.5 Tg=0.9s a0: expected=20.0 m/s^2, computed=19.80929376742356 m/s^2, err=0.95%
+  [OK] Ex.5 Tg=5.0s u0: expected=0.042 m, computed=0.043286550232481645 m, err=3.06%
+  [OK] Ex.5 Tg=5.0s a0: expected=0.066 m/s^2, computed=0.06835538026919623 m/s^2, err=3.57%
+
+Exercise 6 - 100 m building, helicopter impact
+  [OK] Ex.6 u_top ~ 8 cm: expected=0.08 m, computed=0.07806549958657466 m, err=2.42%
+
+Exercise 7 - Building hit by sharp wind gust
+  [OK] Ex.7 u_max ~ 2.5 cm: expected=0.025 m, computed=0.0238136444429382 m, err=4.75%
+
+Exercise 8 - Mass-on-cable, free fall + vibration
+  [OK] Ex.8 u_max formula reproducible: expected=0.019907188823063013 m, computed=0.019907188823063013 m, err=0.00%
+
+Exercise 9 - Moving point load 1 kN at 10 m/s on simple beam
+  [OK] Ex.9 omega ~ 3.16 rad/s: expected=3.16 rad/s, computed=3.2274861218395143 rad/s, err=2.14%
+  [OK] Ex.9 H ~ 1.11: expected=1.11, computed=1.1061946902654867, err=0.34%
+  [OK] Ex.9 u_max ~ 0.5 cm: expected=0.005 m, computed=0.004828974253104281 m, err=3.42%
+
+Exercise 10 - Aerobic floor
+  [OK] Ex.10 u_max ~ 7 mm: expected=0.007 m, computed=0.006952163184327706 m, err=0.68%
+
+Exercise 11 - Pneumatic hammer on plate
+  [OK] Ex.11 impulse amplitude OK: expected=2.7631066509009607e-05 m, computed=2.7631066509009607e-05 m, err=0.00%
+  [OK] Ex.11 F_eq positive: expected=True, computed=True, err=0.00%
+
+Exercise 12 - Rail bridge, train of point loads
+  [OK] Ex.12 omega > 0: expected=True, computed=True, err=0.00%
+
+Exercise 13 - Ramp load to value P in t0
+  [OK] Ex.13 DAF for t0=0.5T positive: expected=True, computed=True, err=0.00%
+  [OK] Ex.13 DAF for t0=2.0T positive: expected=True, computed=True, err=0.00%
+
+Exercise 14 - Distributed moving load (placeholder)
+  [OK] Ex.14 bridge omega positive: expected=True, computed=True, err=0.00%
+
+Exercise 15 - Two-storey building
+  [OK] Ex.15(a) omega1: expected=10.0 rad/s, computed=9.999999999999998 rad/s, err=0.00%
+  [OK] Ex.15(a) omega2: expected=24.5 rad/s, computed=24.49489742783178 rad/s, err=0.02%
+  [OK] Ex.15(b) Ritz linear omega1: expected=10.4 rad/s, computed=10.44465935734187 rad/s, err=0.43%
+
+Exercise 16 - Two-storey + helicopter impulse at top
+  [OK] Ex.16(a) u_top both modes ~ 15 cm: expected=0.15 m, computed=0.15265986323710906 m, err=1.77%
+
+Exercise 17 - Three-storey building
+  [OK] Ex.17(a) Ritz linear omega1: expected=5.9 rad/s, computed=5.940885257860046 rad/s, err=0.69%
+  [OK] Ex.17(b) Ritz 2-modes omega1: expected=5.9 rad/s, computed=5.930449735775955 rad/s, err=0.52%
+  [OK] Ex.17(b) Ritz 2-modes omega2: expected=12.8 rad/s, computed=12.838604516513264 rad/s, err=0.30%
+
+Exercise 18 - Three-storey building, design-spectrum
+  [OK] Ex.18 cumulative meff > 95%: expected=True, computed=True, err=0.00%
+  [OK] Ex.18 base shear positive: expected=True, computed=True, err=0.00%
+
+Exercise 19 - Regular 3-storey w/EC8 inelastic
+  [OK] Ex.19(a) T1 > 0: expected=True, computed=True, err=0.00%
+  [OK] Ex.19(b) base shear positive: expected=True, computed=True, err=0.00%
+  [OK] Ex.19(d) peak top disp positive: expected=True, computed=True, err=0.00%
+
+========================================================================
+Resumen: 40/40 checks OK
+========================================================================

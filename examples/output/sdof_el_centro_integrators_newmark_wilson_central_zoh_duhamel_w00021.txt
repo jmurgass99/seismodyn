@@ -1,0 +1,13 @@
+El Centro: 2688 muestras, dt = 0.02 s, PGA = 0.349 g; oscilador T = 0.4443 s, ξ = 5 %, T/π = 0.141 s
+
+  integrador                             u_máx [cm] t(u_máx) [s] frente a ZOH
+  Newmark β = 1/4 (aceleración promedio)      3.926         5.06       +3.24 %
+  Newmark β = 1/6 (aceleración lineal)        3.870         5.06       +1.75 %
+  Wilson-θ (θ = 1,4)                          4.070         5.06       +7.02 %
+  Diferencias centrales                       3.733         5.06       -1.83 %
+  ZOH exacto entre muestras                   3.803         5.06       +0.00 %
+  Duhamel (convolución)                       3.792         5.06       -0.28 %
+  RK45 (scipy solve_ivp)                      3.772         5.06       -0.81 %
+
+Ficha W00021 (Newmark en MATLAB con dt adaptativo): S_d = 3,79 cm. ZOH es exacto para la hipótesis de a_g constante en cada dt y Duhamel y RK45 quedan a menos del 1 %; con solo T/dt = 22 muestras por periodo, Newmark de aceleración promedio sale un 3 % alto y Wilson-θ un 7 % (alargamiento del periodo y amortiguamiento numérico): ver el estudio de dt.
+Las diferencias centrales exigen dt < T/π y lo cumplen aquí; con dt = T/100 todos convergen al mismo número.

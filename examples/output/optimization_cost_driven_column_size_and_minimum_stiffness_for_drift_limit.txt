@@ -1,0 +1,25 @@
+Barrido previo del lado de pilar b (deriva máxima bajo El Centro a 0,30 g y coste de 12 pilares):
+  b [m] k piso [MN/m] T₁ [s] deriva [%] coste [kUSD]
+   0.25         14.47  0.525       0.97          1.2
+   0.30         30.00  0.365       0.36          1.7
+   0.35         55.58  0.268       0.22          2.4
+   0.40         94.81  0.205       0.11          3.1
+   0.50        231.48  0.131       0.04          4.8
+
+Óptimo L-BFGS-B: b = 249 mm → coste 1.2 kUSD, T₁ = 0.527 s, deriva 0.99 % (límite 1 %), V_b = 424 kN, k = 14.34 MN/m, convergió = False en 3 iteraciones
+Coste de referencia con b = 0,30 m: 1.7 kUSD; rigidez con b = 0,30 m: 30.00 MN/m
+
+SeismoDyn: Iniciando optimización estructural para deriva límite de 1.0%.
+  Iteración 1: k = 1000.00 kN/m -> Max Drift = 3.178%
+  Iteración 2: k = 3177.80 kN/m -> Max Drift = 1.613%
+  Iteración 3: k = 5124.78 kN/m -> Max Drift = 1.612%
+  Iteración 4: k = 8259.60 kN/m -> Max Drift = 1.134%
+  Iteración 5: k = 9363.92 kN/m -> Max Drift = 1.137%
+  Iteración 6: k = 10643.52 kN/m -> Max Drift = 1.155%
+  Iteración 7: k = 12288.83 kN/m -> Max Drift = 1.132%
+  Iteración 8: k = 13909.89 kN/m -> Max Drift = 1.028%
+  Iteración 9: k = 14302.02 kN/m -> Max Drift = 0.990%
+SUCCESS: Rigidez óptima encontrada: 14302.02 kN/m
+
+Rigidez mínima por piso para deriva 1 %: 14.30 MN/m ↔ pilar b = (k·h³/(4E))^¼ = 249 mm (coherente con el óptimo de coste, que se queda en el límite de deriva).
+La penalización cuadrática deja el óptimo justo en la restricción activa; con un límite de periodo o de cortante basal el resultado cambiaría. El `convergió = False` es la parada de L-BFGS-B por la línea de búsqueda en el escalón de la penalización, no un fallo: el óptimo coincide con la rigidez mínima iterada.

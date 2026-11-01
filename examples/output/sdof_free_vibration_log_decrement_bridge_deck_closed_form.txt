@@ -1,0 +1,13 @@
+Tablero: m = 1000 t, k = 9.870 MN/m → T_n = 2.000 s, f_n = 0.500 Hz, ω_n = 3.1416 rad/s, T_d = 2.0004 s
+Newmark (dt = T/200) frente a la cerrada: error máximo 0.151 % de u₀
+
+  pico   t [s]  u [mm]  δ = ln(u_i/u_i+1) ξ estimado
+     1   2.000   4.409            0.12569    0.02000
+     2   4.000   3.889            0.12569    0.02000
+     3   6.000   3.429            0.12569    0.02000
+     4   8.000   3.024            0.12570    0.02000
+     5  10.000   2.667            0.12570    0.02000
+     6  12.000   2.352            0.12570    0.02000
+δ teórico = 2πξ/√(1−ξ²) = 0.12569; tras 10 ciclos la amplitud es e^(−10δ) = 0.285 veces u₀
+
+UPC Ej. 4: 5 mm → 1 mm en 20 ciclos de 3 s: T = 0.15 s, ξ = 0.0128 (guía: 0,0128)

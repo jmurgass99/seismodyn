@@ -1,0 +1,23 @@
+Forjado f_n = 6.3 Hz, ξ = 3%, 500 kg/m²; saltos a 2.1 Hz (periodo 0.4762 s), peso 750 N/m²; estática del peso 0.957 mm
+
+=== razón de contacto α = 0.5 (pico del pulso 3.14 × peso; media a₀/2 = 750 N/m²) ===
+  armónico  f [Hz] F_n [N/m²]  F_n/F₀     H_n F_n·H_n/k [mm]
+         1    2.10     1178.1   1.571    1.12          1.691
+         2    4.20      500.0   0.667    1.80          1.146
+         3    6.30        0.0   0.000   16.67          0.000
+         4    8.40      100.0   0.133    1.28          0.163
+         5   10.50        0.0   0.000    0.56          0.000
+         6   12.60       42.9   0.057    0.33          0.018
+  Régimen permanente (6 armónicos): u_máx = 3.936 mm; Newmark con el pulso completo: 3.940 mm; aceleración máx ≈ 0.63 g
+
+=== razón de contacto α = 0.4 (pico del pulso 3.93 × peso; media a₀/2 = 750 N/m²) ===
+  armónico  f [Hz] F_n [N/m²]  F_n/F₀     H_n F_n·H_n/k [mm]
+         1    2.10     1287.6   1.717    1.12          1.848
+         2    4.20      777.9   1.037    1.80          1.783
+         3    6.30      254.9   0.340   16.67          5.424
+         4    8.40       50.2   0.067    1.28          0.082
+         5   10.50      100.0   0.133    0.56          0.072
+         6   12.60       21.0   0.028    0.33          0.009
+  Régimen permanente (6 armónicos): u_máx = 9.056 mm; Newmark con el pulso completo: 9.044 mm; aceleración máx ≈ 1.45 g
+
+Con α = 0,5 el tercer armónico es exactamente nulo y la respuesta la dan los dos primeros (fuera de resonancia). Con α = 0,4 el tercero vale un 34 % del peso, se multiplica por 16,7 y la vibración pasa de 3,9 a 9,1 mm (×2,3): la razón de contacto importa tanto como la frecuencia propia, y mover f_n fuera de los múltiplos de 2,1 Hz vale más que añadir rigidez.

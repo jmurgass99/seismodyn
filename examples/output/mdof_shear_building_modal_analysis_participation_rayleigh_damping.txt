@@ -1,0 +1,18 @@
+Edificio cortante: 5 pisos × 20 t, k = 25 MN/m por piso
+
+  modo   T [s]  f [Hz]        Γ M_eff [%] Σ M_eff [%] ξ_n Rayleigh
+     1   0.624   1.602   296.57     87.95       87.95       0.0500
+     2   0.214   4.675    93.37      8.72       96.67       0.0500
+     3   0.136   7.370    49.21      2.42       99.09       0.0668
+     4   0.106   9.467   -27.40      0.75       99.84       0.0817
+     5   0.093  10.798   -12.52      0.16      100.00       0.0915
+
+Formas modales (normalizadas a techo = 1), filas = piso 1…5:
+  piso 1:    0.285   -0.831    1.310   -1.683    1.919
+  piso 2:    0.546   -1.088    0.373    1.398   -3.229
+  piso 3:    0.764   -0.594   -1.204    0.521    3.513
+  piso 4:    0.919    0.310   -0.715   -1.831   -2.683
+  piso 5:    1.000    1.000    1.000    1.000    1.000
+
+Rayleigh ajustado a ξ = 0.05 en modos 1 y 2: a₀ = 0.7495 s⁻¹, a₁ = 0.00254 s → ξ_3…ξ_5 = 0.067, 0.082, 0.092.
+Los modos altos quedan sobreamortiguados; si importan (espectros de piso, equipos), usar Caughey con más términos (ver el caso de condensación y Caughey).

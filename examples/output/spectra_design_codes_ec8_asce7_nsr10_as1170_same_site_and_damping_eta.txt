@@ -1,0 +1,35 @@
+a_g = 0.25 g; EC8 tipo 1 suelo C: S = 1,15, T_B = 0,2, T_C = 0,6, T_D = 2,0 s → meseta 2,5·S·a_g = 0.7188 g
+
+  T [s]  EC8 ξ=2%  EC8 ξ=5% EC8 ξ=10% EC8 ξ=20%                       η(ξ)
+   0.05    0.4304    0.3953    0.3623    0.3293   η = 1.195, 1.000, 0.816, 0.632
+   0.10    0.5733    0.5031    0.4372    0.3710
+   0.20    0.8591    0.7188    0.5869    0.4546
+   0.30    0.8591    0.7188    0.5869    0.4546
+   0.50    0.8591    0.7188    0.5869    0.4546
+   0.75    0.6873    0.5750    0.4695    0.3637
+   1.00    0.5154    0.4312    0.3521    0.2727
+   1.50    0.3436    0.2875    0.2347    0.1818
+   2.00    0.2577    0.2156    0.1761    0.1364
+   3.00    0.1145    0.0958    0.0782    0.0606
+   4.00    0.0644    0.0539    0.0440    0.0341
+S_e en g; ξ = 5 % es η = 1; con ξ = 20 % la meseta baja a 0,632 veces.
+
+Espectros de diseño elásticos (R = q = 1) en g para suelo C, a_g = 0.25 g:
+  T [s]      EU      US      CO      SG
+   0.05   0.395   0.210   0.488   0.395
+   0.10   0.503   0.300   0.675   0.503
+   0.20   0.719   0.300   0.750   0.719
+   0.30   0.719   0.300   0.750   0.719
+   0.50   0.719   0.300   0.750   0.719
+   0.75   0.575   0.200   0.600   0.575
+   1.00   0.431   0.150   0.450   0.431
+   1.50   0.287   0.100   0.300   0.287
+   2.00   0.216   0.075   0.225   0.216
+   3.00   0.096   0.050   0.150   0.096
+   4.00   0.054   0.037   0.113   0.054
+EU y SG coinciden (misma tabla); US infiere S_S y S_1 de a_g, así que no sustituye a los mapas de ASCE 7.
+AU (AS 1170.4) excluido de la tabla: la rama 0,1–1,5 s de `_au_spectrum` no está acotada y da 8.9 g en 0,1 s, 1.79 g en 0,5 s y 0.89 g en 1 s para a_g = 0.25 g; pendiente de contrastar con la Tabla 6.4 (ver Limitaciones del README).
+
+NSR-10 Bogotá suelo D: Aa = 0.15, Av = 0.2, Fa = 1.50, Fv = 2.00 → meseta 2,5·Aa·Fa = 0.562 g, T_C = 0,48·Av·Fv/(Aa·Fa) = 0.853 s; S_a(1 s) = 0.480 g
+NSR-10 Cali suelo D: Aa = 0.25, Av = 0.25, Fa = 1.30, Fv = 1.90 → meseta 2,5·Aa·Fa = 0.812 g, T_C = 0,48·Av·Fv/(Aa·Fa) = 0.702 s; S_a(1 s) = 0.570 g
+Ciudades disponibles en el mapa: 28 (subconjunto de la Tabla A.2.3-2; `add_city` para añadir).

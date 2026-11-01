@@ -1,0 +1,14 @@
+GET  / → 200
+   {"name": "SeismoDyn", "tagline": "Dinámica estructural: Newmark, IDA, pushover, DDBD", "endpoints": ["/api/dynamics/ddbd", "/api/dynamics/sdof", "/api/dynamics/ida"]}
+POST /api/dynamics/sdof → 200
+   {"omega_n_rad_s": 14.142135623730951, "frequency_n_Hz": 2.2507907903927653, "period_n_s": 0.44428829381583657, "omega_d_rad_s": 14.124446891825535, "period_d_s": 0.44484469765792767}
+POST /api/dynamics/ddbd → 200
+   {"Vb_base_shear": 701952.2682403808, "Te_effective_period_s": 2.000750187546887, "Ke_effective_stiffness": 3796129.774344964, "delta_d_design_disp": 0.18491261099246936, "Me_effective_mass": 384916.95951931947, "He_effective_height": 9.245630549623469, "xi_eq_equiv_damping": 0.1698967237958945, "Fi_story_forces": [81185.66753055547, 149619.50462901563, 218674.66061163822, 252472.43546917144], "delta_profile": [0.07, 
+POST /api/dynamics/ida → 200
+   {"pga_g": [0.1, 0.2, 0.3, 0.5, 0.7, 1.0], "max_drift": [0.001195243314280892, 0.002390486628561784, 0.0035857299428426683, 0.005976216571404304, 0.008366703199966139, 0.011952433142808609], "collapse_pga_g": null, "n_stories": 3}
+   curva IDA: 0.1 g → 0.12 %, 0.2 g → 0.24 %, 0.3 g → 0.36 %, 0.5 g → 0.60 %, 0.7 g → 0.84 %, 1.0 g → 1.20 %; colapso en None g
+POST /api/dynamics/sdof sin stiffness → 400
+   {"detail": "falta parámetro 'stiffness'"}
+
+compute_modal: periodos [1.06, 0.496, 0.334] s, M_eff [81.4, 14.4, 4.2] %, masa total 450 t
+El IDA de la API usa un registro sintético (ruido × envolvente) para no transportar acelerogramas; para un registro real se usa `IncrementalDynamicAnalysis` directamente.

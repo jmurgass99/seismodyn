@@ -1,0 +1,23 @@
+El Centro, ξ = 5 %, oscilador elastoplástico (α = 0); tolerancia de ductilidad 5 %
+
+μ objetivo = 2:  igual desplazamiento R = μ = 2.00; igual energía R = √(2μ−1) = 1.73
+  T [s]      R μ alcanzada u_y [mm] u_máx [mm] S_a,y [g] S_a,el [g]
+   0.20   1.50        1.99      4.4        8.7     0.439      0.658
+   0.30   2.00        2.08      7.9       16.4     0.353      0.706
+   0.50   2.38        2.06     21.7       44.7     0.349      0.828
+   0.75   2.38        2.02     34.1       69.1     0.244      0.580
+   1.00   2.94        1.91     43.4       83.0     0.175      0.514
+   1.50   1.94        2.01     54.8      110.2     0.098      0.190
+   2.00   2.00        1.98     88.3      175.1     0.089      0.178
+
+μ objetivo = 4:  igual desplazamiento R = μ = 4.00; igual energía R = √(2μ−1) = 2.65
+  T [s]      R μ alcanzada u_y [mm] u_máx [mm] S_a,y [g] S_a,el [g]
+   0.20   2.97        3.87      2.2        8.5     0.222      0.658
+   0.30   3.11        3.95      5.1       20.1     0.227      0.706
+   0.50   6.00        4.00      8.6       34.3     0.138      0.828
+   0.75   3.25        4.05     24.9      101.0     0.178      0.580
+   1.00   5.00        3.95     25.5      100.8     0.103      0.514
+   1.50   2.88        3.81     36.9      140.8     0.066      0.190
+   2.00   5.00        4.19     35.3      148.2     0.036      0.178
+
+La bisección acota R en [1, 8] y para en cuanto μ cae dentro del 5 %. Para μ = 2, R queda entre 1,5 (en 0,2 s, la zona donde la norma exige más resistencia a los sistemas rígidos) y 2,9; para μ = 4, R salta entre 2,9 y 6 de un periodo al siguiente. Las reglas R = μ y R = √(2μ−1) son medias sobre muchos registros: en uno solo R oscila con los picos del espectro.

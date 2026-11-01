@@ -1,0 +1,19 @@
+Fragilidad «Pórtico RC 4 pisos» (EDP = drift): P(DS ≥ ds | deriva)
+  deriva [%]    slight  moderate extensive  complete  estado ≥ 50 %
+        0.20     0.158     0.008     0.000     0.000      no_damage
+        0.50     0.797     0.279     0.003     0.000         slight
+        1.00     0.987     0.788     0.083     0.000       moderate
+        2.00     1.000     0.986     0.500     0.025      extensive
+        3.00     1.000     0.999     0.791     0.125      extensive
+        5.00     1.000     1.000     0.967     0.449      extensive
+
+Peligrosidad λ = k₀·IM^(−k): k₀ = 6.7819e-05, k = 2.527; IM(475 años) = 0.257 g, IM(2 475 años) = 0.494 g
+  IM = 0.257 g → deriva 1.23 %: coste esperado 102 kUSD, 38 días, P(sin daño) = 0.004
+  IM = 0.494 g → deriva 2.37 %: coste esperado 206 kUSD, 73 días, P(sin daño) = 0.000
+Pérdida esperada anual EAL = 4.4 kUSD/año (0.73 % del coste de reposición de 600 kUSD al año)
+
+FEMA P-58 / EaRL «SM1_50» (capacidad 226,291 USD): pérdida esperada frente a la deriva
+  0.5 % → 0 k 1.0 % → 0 k 2.0 % → 5 k 3.5 % → 87 k 6.5 % → 190 k 10.0 % → 214 k
+
+Servicio tipado: fragilidad lognormal (mediana 0,45 g, β = 0,4): 0.10 g → 0.000, 0.20 g → 0.021, 0.30 g → 0.155, 0.45 g → 0.500, 0.60 g → 0.764, 0.90 g → 0.958
+Los parámetros HAZUS son ilustrativos: para un edificio concreto hay que sustituirlos por fragilidades de componentes (FEMA P-58) o derivadas de IDA.

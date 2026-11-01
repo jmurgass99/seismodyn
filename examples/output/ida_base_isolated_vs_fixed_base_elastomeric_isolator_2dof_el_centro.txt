@@ -1,0 +1,12 @@
+Aislador: K_H del caucho = G·A/T_r = 1.005 MN/m = K_post; K_initial = 10.05 MN/m; K_eff(T = 2.5 s) = 1.288 MN/m; Q_d = 100 kN; D_y = Q_d/(K_i − K_post) = 11.1 mm; β_eff(D_d = 250 mm) = 0.189
+Superestructura: m = 203.9 t, k = 32.21 MN/m, T_fijo = 0.5 s
+
+  PGA [g] deriva fija [%] deriva aislada [%]  razón a fija [g] a aislada [g] u aislador [mm]   D_d
+     0.10           0.492              0.054   0.11      0.285         0.099              42    ok
+     0.20           0.984              0.108   0.11      0.570         0.197              84    ok
+     0.30           1.475              0.161   0.11      0.855         0.296             126    ok
+     0.50           2.459              0.269   0.11      1.425         0.493             211    ok
+     0.70           3.442              0.377   0.11      1.995         0.691             295     >
+
+Colapso: fija False, aislada False. El aislador recorta la deriva y la aceleración de la superestructura a una fracción, a cambio de desplazamientos del aislador que en 0,7 g superan el D_d de 250 mm: habría que recalibrar β_eff y la junta sísmica.
+El modelo lineal-equivalente (K_eff, β_eff) es el de anteproyecto de AASHTO/ASCE 7 cap. 17; el Bouc-Wen del LRB está en el caso de control de aislamiento.

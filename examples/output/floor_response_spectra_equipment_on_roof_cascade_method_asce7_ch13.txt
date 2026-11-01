@@ -1,0 +1,10 @@
+Edificio 5 pisos: T₁ = 0.624 s, T₂ = 0.214 s; El Centro escalado a 0.3 g
+
+   nivel   z/h PFA [g] PFA/PGA  1+2z/h Sa(0.05)  Sa(0.1)  Sa(0.2)  Sa(0.3)  Sa(0.5) Sa(0.75)  Sa(1.0)  Sa(1.5)
+   suelo  0.00   0.300    1.00    1.00     0.47     0.49     0.56     0.61     0.72     0.50     0.44     0.16
+       1  0.20   0.472    1.57    1.40     0.48     0.58     0.83     0.92     0.77     0.90     0.59     0.18
+       3  0.60   0.665    2.22    2.20     0.67     0.70     1.10     0.91     2.08     1.77     0.82     0.22
+       5  1.00   0.911    3.04    3.00     0.92     0.93     1.31     1.33     2.86     2.17     0.95     0.27
+
+En cubierta el espectro de piso en T ≈ T₁ = 0.62 s multiplica varias veces el espectro del suelo: es el caso de un tanque o un equipo flexible sintonizado con el edificio.
+La envolvente 1 + 2·z/h de ASCE 7 §13.3.1 cubre la PFA, no el pico resonante del espectro de piso; para equipos sintonizados hay que usar el espectro de piso o el método alternativo de §13.3.1.4.

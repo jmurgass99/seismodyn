@@ -1,0 +1,15 @@
+Modos: T = [1.06  0.496 0.334] s; M_eff = [81.4 14.4  4.2] %; Σ = 100.0 %
+S_e(T_n) = [0.407 0.719 0.719] g (meseta 2,5·S·a_g = 0.719 g)
+
+  magnitud                                   SRSS          CQC
+  desplazamiento piso 1 [mm]                51.23        51.55
+  desplazamiento piso 2 [mm]               105.62       105.76
+  desplazamiento piso 3 [mm]               162.91       162.56
+  cortante piso 1 [kN]                     1536.9       1546.5
+  cortante piso 2 [kN]                     1133.7       1132.5
+  cortante piso 3 [kN]                      675.4        669.1
+  cortante basal [kN]                      1536.9       1546.5
+  momento de vuelco [kN·m]                12231.3      12203.7
+
+Fuerza lateral equivalente EC8 §4.3.3.2.2: F_b = S_e(T₁ = 1.060 s)·m·λ = 0.407 g × 450 t × 0,85 = 1526.3 kN (99 % del SRSS). λ = 0,85 ya descuenta la masa que no participa en el primer modo.
+SRSS y CQC difieren 0.62 % porque T₂/T₁ = 0.47: los modos están separados y la correlación es pequeña.

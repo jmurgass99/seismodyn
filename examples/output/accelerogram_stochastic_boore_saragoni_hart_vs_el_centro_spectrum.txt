@@ -1,0 +1,8 @@
+  registro                 PGA [g] I_A [m/s] D₅₋₉₅ [s]  Sa(0.1)  Sa(0.2)  Sa(0.3)  Sa(0.5) Sa(0.75)  Sa(1.0)  Sa(1.5)  Sa(2.0)  Sa(3.0)
+  El Centro (real)           0.349     1.824      24.4    0.567    0.655    0.704    0.834    0.581    0.516    0.190    0.178    0.114
+  estocástico semilla 1      0.349     1.930      12.7    0.612    0.863    0.789    0.695    0.698    0.444    0.287    0.152    0.182
+  estocástico semilla 2      0.349     1.584      10.7    0.793    1.097    0.620    0.590    0.419    0.465    0.318    0.184    0.115
+  estocástico semilla 3      0.349     1.476      11.6    0.617    0.733    0.645    0.646    0.863    0.633    0.237    0.129    0.084
+
+Media de las tres realizaciones / El Centro por periodo: 0.1s 1.19, 0.2s 1.37, 0.3s 0.97, 0.5s 0.77, 0.75s 1.14, 1.0s 1.00, 1.5s 1.48, 2.0s 0.87, 3.0s 1.11
+A igual PGA el artificial es más rico en frecuencias altas y pobre en 1–2 s que El Centro: ajustar M_w, R y V_s30 o escalar al espectro objetivo antes de usarlo en diseño.

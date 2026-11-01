@@ -1,0 +1,17 @@
+LRB Ø800/150 mm, 200 mm de goma: K₂ (goma) = 0.970 MN/m, Q_y (plomo) = 177 kN, K₁ = 9.70 MN/m, D_y = Q_y/(K₁ − K₂) = 20.2 mm
+Bouc-Wen a ±150 mm: F_máx = 322 kN, K_eff secante = 2.148 MN/m, energía por ciclo = 88.2 kJ, β_eff = 0.291
+Bilineal cerrado: K_eff = K₂ + Q_y/D = 2.148 MN/m, β = 4·Q_y·(D − D_y)/(2π·K_eff·D²) = 0.302
+
+Rubber Isolator para ETABS (W = 2 MN, T = 2,5 s, D_d = 250 mm):
+  LinkType           Rubber Isolator
+  U2_DOF             Nonlinear
+  U2_KE              10053096.4915
+  U2_K_eff           1288217.0398
+  U2_Yield           100000.0
+  U2_PostYieldRatio  0.1
+  EffectivePeriod    2.5
+  EffectiveDamping   0.1889
+
+FPS W = 2 000 kN, R = 2 m, μ = 0,05, D = 200 mm: K_eff = W(1/R + μ/D) = 1500 kN/m, T_eff = 2.32 s, F_y = μW = 100 kN, β = (2/π)·μ/(μ + D/R) = 0.212 (experimental)
+Periodo pendular puro T_iso = 2π√(R/g) = 2.84 s, independiente de la masa; k₂ = W/R = 1.0 MN/m; k₁ = μW/u_y = 50 MN/m
+El LRB se afina con geometría (plomo y goma); el FPS con el radio: dos formas de llevar el periodo a 2,5–3 s y añadir 15–30 % de amortiguamiento.

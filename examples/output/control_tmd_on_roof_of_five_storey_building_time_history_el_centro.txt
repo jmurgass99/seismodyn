@@ -1,0 +1,12 @@
+Edificio 5 pisos, ξ = 0.02: T₁ = 0.624 s, masa efectiva modo 1 = 88.0 t (88 %)
+TMD Den Hartog sobre el modo 1 (μ = 4 % de la masa efectiva): m_t = 3.52 t, f_t = 1.540 Hz, ξ_t = 0.115, c_t = 7.9 kN·s/m
+
+  magnitud                          sin TMD    con TMD  razón
+  u cubierta máx [mm]                 109.1       92.5   0.85
+  deriva máx [%]                        1.0        0.8   0.81
+  cortante basal máx [kN]             784.7      635.3   0.81
+  u cubierta RMS t > 20 s [mm]         7.09       4.92   0.69
+  carrera del TMD respecto a la cubierta: 210 mm
+
+Amortiguamiento modal equivalente del conjunto en el modo 1: 0.062 frente a 0.020 del edificio solo.
+El TMD recorta sobre todo la cola de la respuesta (RMS) y menos el pico; para sismo el control de desplazamientos pide más masa o aislamiento, no un TMD.

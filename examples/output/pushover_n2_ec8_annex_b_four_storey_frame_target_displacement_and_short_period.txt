@@ -1,0 +1,12 @@
+=== pórtico flexible: fluencia a 30 mm / 600 kN, α = 5 %, d_u = 180 mm ===
+  Γ = 1.357, m* = 277.7 t, D_y* = 48.7 mm, F_y* = 553 kN, T* = 0.983 s (medio/largo, T_C = 0,6 s)
+  S_e(T*) = 0.526 g → d_et* = 126.4 mm; q_u = S_e·m*/F_y* = 2.59; d_t* = 126.4 mm (1.00·d_et*); d_t = Γ·d_t* = 171.6 mm
+  Capacidad 180 mm → OK; ductilidad demandada en el SDOF μ = d_t*/D_y* = 2.59
+
+=== pórtico rígido: fluencia a 10 mm / 900 kN, elastoplástico, d_u = 60 mm ===
+  Γ = 1.357, m* = 277.7 t, D_y* = 7.4 mm, F_y* = 663 kN, T* = 0.350 s (corto, T_C = 0,6 s)
+  S_e(T*) = 0.862 g → d_et* = 26.3 mm; q_u = S_e·m*/F_y* = 3.54; d_t* = 39.7 mm (1.51·d_et*); d_t = Γ·d_t* = 53.9 mm
+  Capacidad 60 mm → OK; ductilidad demandada en el SDOF μ = d_t*/D_y* = 5.36
+
+Bilinealización por igual energía de la curva MDOF flexible: F_y = 750 kN, D_y = 66.1 mm, k_e = 11.3 MN/m, μ disponible = D_u/D_y = 2.7
+En el pórtico rígido T* < T_C y q_u > 1: la regla de igual desplazamiento ya no vale y B.5 aumenta la demanda sobre la elástica; en el flexible d_t* = d_et*.

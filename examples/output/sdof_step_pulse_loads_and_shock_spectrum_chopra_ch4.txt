@@ -1,0 +1,19 @@
+Escalón súbito F₀ = 1: u_máx/u_st = 2.0000 (cerrada: 2,0) en t = 0.500 s (T/2 = 0.5)
+Pulso rectangular corto t_d = T/100: impulso I = F₀·t_d = 0.0100 N·s → u_máx = 1.5992 mm; cerrada 2·(F₀/k)·sin(π·t_d/T) = 1.5913 mm; aproximación impulsiva I/(m·ω_n) = 1.5915 mm
+
+   t_d/T  rectangular  semiseno  triangular
+    0.10        0.604     0.395       0.312
+    0.20        1.164     0.770       0.608
+    0.30        1.610     1.102       0.875
+    0.40        1.898     1.373       1.100
+    0.50        2.000     1.570       1.273
+    0.60        2.000     1.690       1.392
+    0.75        2.000     1.763       1.489
+    0.80        2.000     1.768       1.505
+    1.00        2.000     1.732       1.508
+    1.25        2.000     1.625       1.424
+    1.50        2.000     1.500       1.288
+    2.00        2.000     1.268       1.000
+
+Máximos: rectangular 2.000 (clásico 2,0 desde t_d/T = 0,5), semiseno 1.768 en t_d/T = 0.80 (clásico 1,77 hacia 0,8), triangular 1.508 (clásico ≈ 1,5).
+Para t_d/T < 0,25 los tres pulsos tienden a la respuesta impulsiva: solo importa el área del pulso, no su forma.

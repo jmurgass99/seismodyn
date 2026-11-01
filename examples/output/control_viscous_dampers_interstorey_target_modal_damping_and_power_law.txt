@@ -1,0 +1,22 @@
+Edificio 5 pisos, T₁ = 0.624 s, ξ₁ = 0.02; objetivo +15% en el modo 1 con un damper por entrepiso
+
+  entrepiso φ_i − φ_j c [kN·s/m]
+    suelo-1    0.0012      418.4
+        1-2    0.0011      495.4
+        2-3    0.0009      717.7
+        3-4    0.0007     1402.4
+        4-5    0.0003     5164.3
+ξ₁ resultante = φ₁ᵀCφ₁/(2ω₁) = 0.170 (= 0.02 + 0.15); los dampers del entrepiso bajo, donde φ_i − φ_j es mayor, necesitan menos c.
+
+  magnitud                     ξ = 2 % con dampers  razón
+  u cubierta máx [mm]            109.1        66.4   0.61
+  deriva máx [%]                   1.0         0.7   0.69
+  cortante basal [kN]            784.7       544.5   0.69
+
+Damper no lineal F = C·sign(v)·|v|^0,5 sobre el SDOF del modo 1 (m_eff, ω₁): ξ_eq según la amplitud u₀
+  lineal equivalente para ξ = 0,15: C = 2ξmω = 266 kN·s/m
+  u₀ =  10 mm: ξ_eq(α = 0,5) = 0.302
+  u₀ =  25 mm: ξ_eq(α = 0,5) = 0.191
+  u₀ =  50 mm: ξ_eq(α = 0,5) = 0.135
+  u₀ = 100 mm: ξ_eq(α = 0,5) = 0.095
+El damper de ley de potencia da más amortiguamiento a amplitudes pequeñas y limita la fuerza máxima a grandes velocidades; el lineal mantiene ξ constante.

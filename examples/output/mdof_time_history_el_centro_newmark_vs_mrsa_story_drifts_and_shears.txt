@@ -1,0 +1,13 @@
+El Centro escalado a 0.25 g, 2688 pasos de 0.02 s; T₁ = 1.060 s
+
+  piso u_máx [mm] deriva máx [%] V_máx [kN]
+     1       40.3          1.344     1210.0
+     2       85.6          1.560      936.0
+     3      126.2          1.801      540.3
+Deriva máxima 1.801 % en el piso 3; cortante basal máximo 1210.0 kN en t = 4.44 s
+
+  magnitud                   historia temporal  MRSA SRSS  MRSA CQC
+  u techo [mm]                           126.2      130.6     130.3
+  cortante basal [kN]                   1210.0     1233.3    1240.7
+
+El MRSA con el espectro del registro reproduce los máximos de la historia temporal con el margen propio de combinar picos modales que no son simultáneos; con un espectro de diseño suavizado la comparación ya no tiene sentido registro a registro.

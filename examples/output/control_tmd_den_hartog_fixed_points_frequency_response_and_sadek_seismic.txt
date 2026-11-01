@@ -1,0 +1,17 @@
+Sistema principal: m = 100 t, f = 1.0 Hz, ξ_s = 0.02 → amplificación en resonancia sin TMD 1/(2ξ_s) = 25.0
+
+      μ  f_opt  ξ_opt m_t [kg] k_t [kN/m] c_t [kN·s/m] DAF máx con TMD reducción     picos en γ
+   0.01 0.9901 0.0603     1000       38.7         0.75            9.73     0.389   0.952, 1.037
+   0.02 0.9804 0.0841     2000       75.9         2.07            7.68     0.307   0.931, 1.047
+   0.03 0.9709 0.1015     3000      111.6         3.71            6.62     0.265   0.914, 1.054
+   0.05 0.9524 0.1273     5000      179.0         7.62            5.44     0.218   0.887, 1.063
+
+μ = 3 %: sistema de 2 GDL con frecuencias 0.904 y 1.074 Hz (se abren alrededor de 1 Hz); resumen: {'mass_ratio_mu': 0.03, 'TMD_mass_kg': 3000.0, 'TMD_stiffness_N_m': 111636.5848, 'TMD_damping_N_s_m': 3713.7641, 'tuning_ratio_f_opt': 0.9709, 'TMD_damping_ratio_zeta_opt': 0.1015, 'main_omega_n_rad_s': 6.2832, 'TMD_omega_t_rad_s': 6.1002}
+
+      μ Den Hartog f_opt  ξ_opt Sadek f_opt  ξ_opt
+   0.01           0.9901 0.0603      0.9954 0.1002
+   0.02           0.9804 0.0841      0.9909 0.1214
+   0.03           0.9709 0.1015      0.9863 0.1379
+   0.05           0.9524 0.1273      0.9772 0.1646
+
+Con μ = 3 % el pico baja de 25 a ~6 (reducción al 24 %); Sadek sintoniza más bajo y amortigua el doble porque la excitación sísmica es de banda ancha, no armónica.

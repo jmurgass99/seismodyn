@@ -1,0 +1,15 @@
+Edificio 4 × 15 t, k = 12 MN/m: T₁ = 0.640 s; El Centro (PGA original 0.349 g) escalado a [0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.3, 1.6, 2.0] g
+
+  PGA [g] deriva máx [%] piso crítico u techo [mm] V_b máx [kN]  estado
+     0.10           0.30            1         27.8          108  servicio
+     0.20           0.60            1         55.6          216  servicio
+     0.30           0.90            1         83.4          324  servicio
+     0.50           1.50            1        139.0          540  sin servicio (> 1 %)
+     0.70           2.10            1        194.6          756  sin servicio (> 1 %)
+     1.00           3.00            1        278.0         1080  daño (> 2,5 %)
+     1.30           3.90            1        361.5         1403  daño (> 2,5 %)
+     1.60           4.80            1        444.9         1727  colapso numérico (> 4 %)
+
+Pendiente deriva/PGA = 2.999 % por g (modelo lineal: constante); PGA de colapso numérico ≈ 1.33 g por extrapolación.
+services.run_ida (serial): 8 niveles evaluados, derivas [0.3, 0.6, 0.9, 1.5, 2.1, 3.0, 3.9, 4.8] %, colapsados [False, False, False, False, False, False, False, True]
+Hasta la 5.6.1 los llamadores sin alturas explícitas (run_parallel, MultiRecordIDA, services.run_ida) dividían por 3000 «mm» y la deriva salía mil veces menor: ahora el defecto es 3,0 m.

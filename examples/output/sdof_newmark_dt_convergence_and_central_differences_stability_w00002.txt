@@ -1,0 +1,11 @@
+Oscilador T = 0.4443 s; pico de Newmark frente al paso de tiempo (referencia dt = 0,0025 s):
+   dt [s]   T/dt u_máx [cm] error rel.  razón
+   0.0200     22     3.9262   3.43e-02 
+   0.0100     44     3.8259   7.85e-03    4.4
+   0.0050     89     3.8008   1.26e-03    6.2
+   0.0025    178     3.7961   0.00e+00 
+El error cae ~4× al dividir dt por 2 (orden 2; el último cociente sube porque la referencia es dt = 0,0025 y no la solución exacta). La regla de la ficha (dt ≤ T/100) deja el error por debajo del 0,2 %; con dt = T/22 (el registro original) está en el 3 %.
+
+Diferencias centrales con T = 0.05 s y dt = 0.02 s (T/π = 0.0159 s): INESTABLE (desborda); Newmark da 0.238 mm
+Diferencias centrales con T = 0.05 s y dt = 0.005 s (T/π = 0.0159 s): estable, u_máx = 0.294 mm; Newmark da 0.274 mm
+Newmark de aceleración promedio es incondicionalmente estable; las diferencias centrales solo lo son con dt < T/π del modo más rígido, lo que las descarta en MDOF con modos altos.

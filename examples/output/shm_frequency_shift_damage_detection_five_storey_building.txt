@@ -1,0 +1,11 @@
+Frecuencias sanas [Hz]: [ 1.602  4.675  7.37   9.467 10.798]
+Frecuencias con −30 % de rigidez en el piso 1 [Hz]: [ 1.49   4.425  7.133  9.33  10.759]
+
+Frecuencias identificadas en la cubierta (FFT de 40 s a 200 Hz, resolución 0.025 Hz): [1.5   4.425] Hz
+
+  modo f sana [Hz] f medida [Hz] f exacta dañada    D_n  gravedad
+     1       1.602         1.500           1.490  0.123      mild
+     2       4.675         4.425           4.425  0.104      mild
+
+Peor índice 0.123 → alerta = True, veredicto: Watch - mild stiffness loss detected
+El primer modo acusa más el daño en el primer piso (ahí tiene la mayor deformación); la resolución de la FFT (1/T) limita a qué frecuencias se detecta un cambio pequeño.
