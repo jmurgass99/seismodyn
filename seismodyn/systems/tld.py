@@ -40,13 +40,19 @@ def design_tld(inp: TLDInput) -> TLDResult:
     # f² = (g/L · tanh(πh/L)) / (4π²) → π·h/L = atanh(...)
     target = (2 * pi * f) ** 2 * L / GRAVITY
     if target >= 1.0:
-        # Profundidad infinita — saturar
-        h = 5.0 * L
-    else:
-        # atanh(target)
-        import math
-        x = 0.5 * math.log((1 + target) / (1 - target))
-        h = x * L / pi
+        # La frecuencia de oleaje tiene techo en aguas profundas: f_max = (1/2π)·√(g/L).
+        # Hasta 2026-11-01 se «saturaba» a h = 5·L y se devolvía f_TLD = f_target como
+        # si se hubiera alcanzado: un tanque imposible con etiqueta de sintonizado.
+        f_max = sqrt(GRAVITY / L) / (2 * pi)
+        raise ValueError(
+            f"f_target = {f:.3f} Hz no es alcanzable con L = {L:.2f} m: el techo de "
+            f"aguas profundas es f_max = (1/2π)·√(g/L) = {f_max:.3f} Hz. Reduce L "
+            f"(L < g/(2π·f)² = {GRAVITY / (2 * pi * f) ** 2:.2f} m)."
+        )
+    import math
+    x = 0.5 * math.log((1 + target) / (1 - target))
+    h = x * L / pi
+    f_tld = sqrt(GRAVITY / L * tanh(pi * h / L)) / (2 * pi)
     # Masa líquido
     rho_water = 1000.0
     m_L = inp.mass_ratio * inp.M_main_kg
@@ -58,7 +64,7 @@ def design_tld(inp: TLDInput) -> TLDResult:
 
     return TLDResult(
         liquid_depth_m=h, liquid_mass_kg=m_L,
-        tank_length_m=L, f_TLD_Hz=f, damping_eff=xi,
+        tank_length_m=L, f_TLD_Hz=f_tld, damping_eff=xi,
     )
 
 

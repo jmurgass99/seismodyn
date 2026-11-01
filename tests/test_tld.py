@@ -17,4 +17,5 @@ def test_resultado_devuelve_masa_y_xi():
                               mass_ratio=0.03, M_main_kg=100_000))
     assert r.liquid_mass_kg == 3000
     assert r.damping_eff > 0
-    assert r.f_TLD_Hz == 0.10
+    # Desde 5.6.1 se publica la frecuencia realmente obtenida con (L, h), no el objetivo copiado.
+    assert r.f_TLD_Hz == pytest.approx(0.10, rel=1e-9)

@@ -95,7 +95,12 @@ def _default_ec8_displacement_spectrum(ag: float = 0.30, Tc: float = 0.6,
             return ag * 9.81 * (T / (2 * np.pi)) ** 2 * 2.5 * eta
         if T <= TD:
             return ag * 9.81 * (T / (2 * np.pi)) ** 2 * 2.5 * eta * (Tc / T)
-        return ag * 9.81 * (TD / (2 * np.pi)) ** 2 * 2.5 * eta * (Tc * TD / T ** 2)
+        # T > T_D: S_e ∝ 1/T², luego S_d = S_e·(T/2π)² es CONSTANTE (meseta de
+        # desplazamiento de EC8 entre T_D y T_E). Hasta 2026-11-01 se multiplicaba
+        # por (T_D/2π)² en vez de (T/2π)² y S_d decaía como 1/T², de modo que la
+        # búsqueda de T_e nunca podía pasar de T_D y el aviso «espectro no contiene
+        # la demanda» saltaba con demandas que sí estaban en la meseta.
+        return ag * 9.81 * (TD / (2 * np.pi)) ** 2 * 2.5 * eta * (Tc / TD)
     return Sd
 
 

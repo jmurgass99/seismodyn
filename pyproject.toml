@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seismodyn"
-version = "5.2.0"
-description = "Structural dynamics engine: SDOF/MDOF, Newmark and direct integration, modal analysis, response spectra by code, pushover and N2, IDA, base isolation, TMD, PBEE and fragility."
+version = "5.6.1"
+description = "Dinámica estructural y sísmica: SDOF/MDOF, Newmark/Wilson/ZOH/Duhamel, análisis modal y espectral, espectros EC8/ASCE 7/NSR-10, pushover N2, IDA, DDBD, aislamiento de base, TMD/TLD/amortiguadores, fragilidad y pérdidas, API REST. 35 casos de uso ejecutados."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Jesús Murgas" }]
-keywords = ["structural-dynamics", "earthquake-engineering", "newmark", "response-spectrum", "pushover", "ida", "base-isolation", "pbee", "eurocode-8", "asce-7", "nsr-10"]
+keywords = ["structural-dynamics", "earthquake-engineering", "seismic-analysis", "newmark", "response-spectrum", "modal-analysis", "pushover", "n2-method", "ida", "ddbd", "base-isolation", "tuned-mass-damper", "fragility", "pbee", "eurocode-8", "asce-7", "nsr-10", "loadpath"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",

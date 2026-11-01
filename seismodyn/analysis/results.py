@@ -17,10 +17,18 @@ class DynamicResults:
         """
         Calculates inter-story drift.
         Drift_i = (u_i - u_{i-1}) / height_i
+
+        ``heights`` en las MISMAS unidades que los desplazamientos. Todo el paquete
+        trabaja en SI (kg, N/m, m, m/s²), así que por defecto se toman 3,0 m por
+        piso. Hasta 2026-11-01 el defecto era 3000 («3 m en mm») y, como los
+        desplazamientos están en metros, las derivas salían mil veces menores en
+        todos los llamadores que no pasaban alturas: MultiRecordIDA, run_parallel,
+        services.run_ida, CostOptimizer y StructuralOptimizer no detectaban nunca
+        el colapso ni activaban la restricción de deriva.
         """
         n_steps, n_dof = self.u.shape
         if heights is None:
-            heights = np.full(n_dof, 3000.0) # Default 3m in mm
+            heights = np.full(n_dof, 3.0)  # m, coherente con el SI del paquete
             
         drifts = np.zeros_like(self.u)
         

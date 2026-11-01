@@ -1,0 +1,17 @@
+# Changelog
+
+## 5.6.1 — 2026-11-01
+
+Correcciones encontradas al ejecutar los casos de uso del README.
+
+- `analysis.results.DynamicResults.story_drifts`: las alturas de entrepiso por defecto pasan de 3000 («3 m en mm») a 3,0 m. Todo el paquete trabaja en SI (desplazamientos en m), así que el defecto antiguo daba derivas mil veces menores en los llamadores que no pasan alturas: `MultiRecordIDA.run`, `IncrementalDynamicAnalysis.run_parallel`, `services.run_ida`, `CostOptimizer` y `StructuralOptimizer` no detectaban nunca el colapso (deriva > 4 %) ni activaban la restricción de deriva. El endpoint `/api/dynamics/ida` ya pasaba las alturas y no cambia.
+- `services.ddbd._default_ec8_displacement_spectrum`: para T > T_D el espectro de desplazamiento es constante (S_e ∝ 1/T² ⇒ S_d = S_e·(T/2π)² = cte., meseta de EC8 entre T_D y T_E); antes se multiplicaba por (T_D/2π)² y S_d decaía como 1/T², con lo que la búsqueda de T_e no podía pasar de T_D y el aviso «espectro no contiene la demanda» saltaba también con demandas que sí estaban en la meseta.
+- `systems.tld.design_tld`: un objetivo por encima del techo de aguas profundas f_max = (1/2π)·√(g/L) lanza `ValueError` con el L máximo admisible; antes «saturaba» a h = 5·L y devolvía la frecuencia objetivo como si se hubiera alcanzado. El resultado publica la frecuencia realmente obtenida.
+- Documentado, sin corregir: la rama AU (AS 1170.4) de `_common.seismic_spectra` no está acotada en 0,1–1,5 s (8,9 g en T = 0,1 s para a_g = 0,25 g); hace falta la Tabla 6.4 para rehacerla.
+- `api.app`: la raíz lista las tres rutas (faltaba `/api/dynamics/ida`) y la versión de la aplicación es la del paquete (antes `0.1.0` fijo).
+- Versión única: `pyproject.toml` decía 5.2.0 y `__version__` 5.6.0; ahora 5.6.1 en ambos.
+- 35 casos de uso ejecutados en `examples/` (SDOF e integradores; MDOF, modal, FEM y continuo; sismología y espectros; no lineal y desempeño; control estructural; PBEE, riesgo y entregables), con su salida en `examples/output/`. Se conserva el solucionario de los 19 problemas de la UPC (renombrado `upc_problems_in_structural_dynamics_19_exercises_solved.py`); los trece ejemplos genéricos de demostración («SeismoDyn vX.Y», MRSA de demostración incluido) se retiran. README reescrito; `examples/pbee_*` etiqueta los costes HAZUS en USD.
+
+## 5.6.0
+
+Versión publicada como repositorio independiente (origen: DynamicsJm del monorepo Structural JM): DDBD, condensación, estimación de periodo, pushover N2, hinge states, IDA con aislamiento, control (TMD, dampers, FPS), PBEE y secciones.

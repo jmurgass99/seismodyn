@@ -33,7 +33,7 @@ def root():
     return {
         "name": _BRAND.name,
         "tagline": _BRAND.tagline,
-        "endpoints": ["/api/dynamics/ddbd", "/api/dynamics/sdof"],
+        "endpoints": ["/api/dynamics/ddbd", "/api/dynamics/sdof", "/api/dynamics/ida"],
     }
 
 
@@ -164,7 +164,9 @@ def create_router() -> APIRouter:
     return router
 
 
-app = FastAPI(title=f"{_BRAND.name} API", version="0.1.0")
+from seismodyn import __version__ as _VERSION  # noqa: E402
+
+app = FastAPI(title=f"{_BRAND.name} API", version=_VERSION)
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"],
     allow_credentials=True, allow_methods=["*"], allow_headers=["*"],

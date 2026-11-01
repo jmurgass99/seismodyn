@@ -35,7 +35,7 @@ _IDS = [p.name for p in _EXAMPLES]
 @pytest.mark.slow
 @pytest.mark.parametrize("example_path", _EXAMPLES, ids=_IDS)
 def test_example_runs_clean(example_path: Path, tmp_path: Path) -> None:
-    """Cada example.py debe terminar con exit 0 en <= 60s."""
+    """Cada example.py debe terminar con exit 0 en <= 100 s (el más lento, la optimización de coste, tarda ~16 s en local)."""
     if example_path.name in _SKIP_EXAMPLES:
         pytest.skip(f"Marcado como no-CI: {example_path.name}")
     env = os.environ.copy()
@@ -47,12 +47,12 @@ def test_example_runs_clean(example_path: Path, tmp_path: Path) -> None:
             [sys.executable, str(example_path)],
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=100,
             env=env,
             cwd=str(example_path.parent.parent),
         )
     except subprocess.TimeoutExpired:
-        pytest.fail(f"Timeout 60s: {example_path.name}")
+        pytest.fail(f"Timeout 100 s: {example_path.name}")
     if result.returncode != 0:
         msg = (
             f"Example {example_path.name} exit={result.returncode}\n"

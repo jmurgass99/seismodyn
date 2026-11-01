@@ -66,7 +66,7 @@ class IncrementalDynamicAnalysis:
 
         `heights` (alturas de entrepiso, MISMA unidad que los desplazamientos del
         sistema) se pasa a get_max_summary para la deriva. Si None, usa el default
-        de story_drifts (3000 mm) — correcto solo si los desplazamientos están en mm.
+        de story_drifts (3,0 m por piso, SI).
         """
         results = []
         max_drifts = []
