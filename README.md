@@ -1,5 +1,7 @@
 # seismodyn — dinámica estructural y sísmica en Python: del oscilador de un grado de libertad al diseño por prestaciones
 
+**Español** · [English](README.en.md) · [Português](README.pt.md) · [Italiano](README.it.md)
+
 Integración directa (Newmark, Wilson-θ, diferencias centrales, ZOH exacto, Duhamel, Runge-Kutta), análisis modal y espectral de edificios cortantes y pórticos de elementos finitos, espectros de respuesta y de diseño por norma (EN 1998-1, ASCE 7-22, NSR-10), espectros inelásticos, procesado de acelerogramas, pushover con el método N2, análisis dinámico incremental, diseño directo por desplazamientos, aislamiento de base, amortiguadores de masa, de líquido y viscosos, fragilidad y pérdidas, memorias de cálculo y una API REST. Dependencias: `numpy`, `scipy`, `pandas`, `matplotlib`, `pydantic`, `forallpeople`.
 
 [![CI](https://github.com/jmurgass99/seismodyn/actions/workflows/ci.yml/badge.svg)](https://github.com/jmurgass99/seismodyn/actions/workflows/ci.yml)
