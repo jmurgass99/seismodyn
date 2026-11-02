@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.6.2 — 2026-11-02
+
+Fuente: Tabla 6.4 de AS 1170.4-2007 tal como la recoge la ayuda de RAM Structural System (fuente secundaria;
+la norma no se ha consultado).
+
+### Corregido
+- `design_spectrum("AU", …)`: tres clases se apartaban de la Tabla 6.4 (rama c/T de Ae 0,70 en vez de 0,704, Be 0,94
+  en vez de 0,88, Ee 1,98 en vez de 3,08, con su rama d/T²). Ahora usa la tabla completa
+  (`AS1170_4_TABLE_6_4`, `as1170_4_spectral_shape`). Una clase desconocida lanza `ValueError`; antes pasaba a Be
+  sin aviso.
+
 ## 5.6.1 — 2026-11-01
 
 Correcciones encontradas al ejecutar los casos de uso del README.

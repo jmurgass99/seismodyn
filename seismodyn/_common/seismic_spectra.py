@@ -2,7 +2,7 @@
 Espectros sísmicos de diseño — 5 códigos.
 
 EU:  EN 1998-1 §3.2.2.2 / §3.2.2.5
-AU:  AS 1170.4 §6.4
+AU:  AS 1170.4-2007 §6.4, Ch(T) de la Tabla 6.4
 SG:  SS EN 1998-1 NA (idéntico EU con clases A-E suelo)
 US:  ASCE 7-22 §11.4
 CO:  NSR-10 §A.2.6
@@ -93,31 +93,44 @@ def _us_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
     return Sa
 
 
+# AS 1170.4-2007 Tabla 6.4 — Ch(T) por clase de sitio:
+#   (rampa 0 < T <= 0.1 s: a + b·T,  meseta, c / T hasta 1.5 s,  d / T² para T > 1.5 s)
+AS1170_4_TABLE_6_4: dict[str, tuple[float, float, float, float, float]] = {
+    #      a     b      meseta  c      d
+    "Ae": (0.8, 15.5, 2.35, 0.704, 1.056),
+    "Be": (1.0, 19.4, 2.94, 0.88, 1.32),
+    "Ce": (1.3, 23.8, 3.68, 1.25, 1.874),
+    "De": (1.1, 25.8, 3.68, 1.98, 2.97),
+    "Ee": (1.1, 25.8, 3.68, 3.08, 4.62),
+}
+
+
+def as1170_4_spectral_shape(T: float, site_class: str) -> float:
+    """Ch(T) de la Tabla 6.4 de AS 1170.4-2007 (clases Ae-Ee)."""
+    if site_class not in AS1170_4_TABLE_6_4:
+        raise ValueError(
+            f"Clase de sitio {site_class!r} no válida para AS 1170.4: use una de {sorted(AS1170_4_TABLE_6_4)}"
+        )
+    a, b, plateau, c, d = AS1170_4_TABLE_6_4[site_class]
+    if T <= 0.1:
+        return a + b * max(T, 0.0)
+    if T <= 1.5:
+        return min(plateau, c / T)
+    return d / (T * T)
+
+
 def _au_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
-    """AS 1170.4 §6.4 Tabla 6.4 — forma espectral Ch(T) continua en T = 0.1 s."""
-    au_params = {
-        "Ae": (0.8, 2.35, 0.30, 0.70),
-        "Be": (1.0, 2.94, 0.30, 0.94),
-        "Ce": (1.3, 3.68, 0.34, 1.25),
-        "De": (1.1, 3.68, 0.54, 1.98),
-        "Ee": (1.1, 3.68, 0.54, 1.98),
-    }
-    site_class = inp.soil_class if inp.soil_class in au_params else (
-        {"A": "Ae", "B": "Be", "C": "Ce", "D": "De", "E": "Ee"}.get(inp.soil_class, "Be")
-    )
-    ch0, ch_p, t1, c1 = au_params[site_class]
-    kp = 1.0
+    """AS 1170.4 §6.4 — Sa = kp·Z·Ch(T)·I·g / R con Ch(T) de la Tabla 6.4."""
+    site_class = inp.soil_class if inp.soil_class in AS1170_4_TABLE_6_4 else         {"A": "Ae", "B": "Be", "C": "Ce", "D": "De", "E": "Ee"}.get(inp.soil_class, inp.soil_class)
+    if site_class not in AS1170_4_TABLE_6_4:
+        raise ValueError(
+            f"soil_class {inp.soil_class!r} no válida para AU: "
+            f"use una de {sorted(AS1170_4_TABLE_6_4)} o A..E"
+        )
+    kp = 1.0                        # factor de probabilidad (periodo de retorno de 500 años)
     Sa = np.zeros_like(periods, dtype=float)
     for i, T in enumerate(periods):
-        if T <= 0.1:
-            spectral = ch0 + (ch_p - ch0) * (T / 0.1)
-        elif T <= t1:
-            spectral = ch_p
-        elif T <= 1.5:
-            spectral = min(ch_p, c1 / max(T, 1e-9))
-        else:
-            spectral = 1.5 * c1 / max(T * T, 1e-9)
-        Cs = kp * inp.ag_g * spectral * inp.importance
+        Cs = kp * inp.ag_g * as1170_4_spectral_shape(float(T), site_class) * inp.importance
         Sa[i] = Cs * 9.80665 / inp.R_or_q
     return Sa
 
@@ -162,4 +175,4 @@ def multi_code_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
     raise ValueError(f"Código '{inp.code}' no soportado")
 
 
-__all__ = ["SpectrumCode", "SpectrumInput", "multi_code_spectrum"]
+__all__ = ["AS1170_4_TABLE_6_4", "SpectrumCode", "SpectrumInput", "as1170_4_spectral_shape", "multi_code_spectrum"]
