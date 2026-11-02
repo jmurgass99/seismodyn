@@ -3,10 +3,10 @@
 a_g = 0,25 g en suelo C/D: EN 1998-1 tipo 1 (`SeismicCode.ec8_elastic_spectrum`, en g, con η
 para ξ = 2, 5, 10 y 20 %), y el despachador multinorma `design_spectrum` (m/s², ya dividido
 por R o q) para EU, US (ASCE 7-22 §11.4 con S_S = 1,5·a_g, S_1 = 0,6·a_g), CO (NSR-10 §A.2.6) y SG;
-la rama AU (AS 1170.4) se muestra aparte y su C_h(T) para la clase Ce se compara con la Tabla 6.4:
-la rama corta 1,3 + 23,8·T hasta 0,1 s está tomada de la ayuda de RAM Structural System; la meseta
-3,68, 1,25/T y 1,874/T² desde 1,5 s son los valores que suelen reproducirse de la tabla. Ninguno se
-ha contrastado en la norma. Comprobaciones: meseta EC8 = 2,5·S·a_g; η = √(10/(5 + ξ)) ≥ 0,55; NSR-10
+la rama AU (AS 1170.4) se muestra aparte: desde la 5.6.2 su C_h(T) es el de la Tabla 6.4 para las
+cinco clases Ae-Ee (antes se desviaba en Ae, Be y Ee y cambiaba en silencio una clase desconocida por
+Be). Las expresiones de la tabla están tomadas de la ayuda de RAM Structural System, fuente secundaria:
+no se han contrastado en la norma. Comprobaciones: meseta EC8 = 2,5·S·a_g; η = √(10/(5 + ξ)) ≥ 0,55; NSR-10
 desde el mapa de ciudades (Bogotá y Cali en suelo D) con Fa/Fv interpolados de las Tablas
 A.2.4-3/4.
 
@@ -40,13 +40,22 @@ def main() -> None:
     for i, t in enumerate(T):
         print(f"  {t:5.2f} " + " ".join(f"{tab[c][i]:7.3f}" for c in codes))
     print("EU y SG coinciden (misma tabla); US infiere S_S y S_1 de a_g, así que no sustituye a los mapas de ASCE 7.")
-    Tau = np.array([0.0, 0.05, 0.1, 0.3, 1.0, 2.0])
-    ch = design_spectrum("AU", 1.0, Tau, soil_class="Ce") / 9.80665   # a_g = 1, I = 1, R = 1 → C_h(T)
-    ref = np.array([1.3 + 23.8 * t if t <= 0.1 else 3.68 if t <= 1.25 / 3.68 else 1.25 / t if t <= 1.5 else 1.874 / t ** 2 for t in Tau])
-    dev = np.max(np.abs(ch / ref - 1))
-    print("AU (AS 1170.4), C_h(T) de la clase Ce frente a la Tabla 6.4 (fuente secundaria):")
-    print("  " + "  ".join(f"T = {t:4.2f}: {c:4.2f}/{r:4.2f}" for t, c, r in zip(Tau, ch, ref)))
-    print(f"  desviación máxima {dev:.1%}; con a_g = {AG} g da {AG * ch[2]:.2f} g en la meseta.\n")
+    # Tabla 6.4 de AS 1170.4-2007 a mano: clase → (a, b, meseta, c, d) de a + b·T | min(c/T, meseta) | d/T²
+    tabla = {"Ae": (0.8, 15.5, 2.35, 0.704, 1.056), "Be": (1.0, 19.4, 2.94, 0.88, 1.32),
+             "Ce": (1.3, 23.8, 3.68, 1.25, 1.874), "De": (1.1, 25.8, 3.68, 1.98, 2.97),
+             "Ee": (1.1, 25.8, 3.68, 3.08, 4.62)}
+    Tau = np.array([0.0, 0.05, 0.1, 0.3, 0.5, 1.0, 1.5, 2.0, 3.0])
+    print("AU (AS 1170.4), C_h(T) del paquete frente a la Tabla 6.4 (fuente secundaria):")
+    print(f"  {'clase':<5} " + " ".join(f"{t:6.2f}" for t in Tau) + "   desviación")
+    for clase, (a, b, mes, c, d) in tabla.items():
+        ch = design_spectrum("AU", 1.0, Tau, soil_class=clase) / 9.80665   # a_g = 1, I = 1, R = 1 → C_h(T)
+        ref = np.array([a + b * t if t <= 0.1 else min(c / t, mes) if t <= 1.5 else d / t ** 2 for t in Tau])
+        print(f"  {clase:<5} " + " ".join(f"{v:6.3f}" for v in ch) + f"   {np.max(np.abs(ch / ref - 1)):.1%}")
+    try:
+        design_spectrum("AU", AG, Tau, soil_class="X")
+    except ValueError as exc:
+        print(f"  Clase desconocida → ValueError: {exc}")
+    print(f"  Con a_g = {AG} g la clase Ce da {AG * 3.68:.2f} g en la meseta.\n")
 
     for city in ("Bogotá", "Cali"):
         p = NSR10SeismicMap.lookup(city, soil="D")

@@ -33,7 +33,7 @@ Tra l'esercizio in aula e il modello commerciale c'è un vuoto: bisogna controll
 pip install git+https://github.com/jmurgass99/seismodyn.git
 ```
 
-Extra: `api` (FastAPI + TestClient), `memos` (relazioni con handcalcs), `ui` (dashboard Streamlit e Plotly), `ml` (predittore con scikit-learn), `test`. Per lo sviluppo: `git clone`, `pip install -e ".[test,api,memos]"`, `pytest -q` (50 file di test; `tests/test_examples.py` esegue i 35 esempi come sottoprocessi). Su Windows, se la console non è UTF-8, esegui gli esempi con `python -X utf8 examples/<nome>.py`.
+Extra: `api` (FastAPI + TestClient), `memos` (relazioni con handcalcs), `ui` (dashboard Streamlit e Plotly), `ml` (predittore con scikit-learn), `test`. Per lo sviluppo: `git clone`, `pip install -e ".[test,api,memos]"`, `pytest -q` (51 file di test; `tests/test_examples.py` esegue i 35 esempi come sottoprocessi). Su Windows, se la console non è UTF-8, esegui gli esempi con `python -X utf8 examples/<nome>.py`.
 
 ## Funzionalità
 
@@ -378,7 +378,7 @@ Datos tripartitos listos: claves ['periods', 'Sd', 'Sv', 'Sa']; S_a máxima 0.83
 
 #### Spettri di progetto di EN 1998-1, ASCE 7-22, NSR-10 e SG per lo stesso sito, il fattore η di smorzamento e la mappa NSR-10 per città
 
-Il ramo AU (AS 1170.4) si stampa a parte, con il suo C_h(T) per la classe Ce rispetto alla Tabella 6.4 (vedi Limitazioni).
+Il ramo AU (AS 1170.4) si stampa a parte, con il suo C_h(T) per le cinque classi rispetto alla Tabella 6.4 (vedi Limitazioni).
 
 <details><summary>Output reale di <code>python examples/spectra_design_codes_ec8_asce7_nsr10_as1170_same_site_and_damping_eta.py</code></summary>
 
@@ -413,9 +413,15 @@ Espectros de diseño elásticos (R = q = 1) en g para suelo C, a_g = 0.25 g:
    3.00   0.096   0.050   0.150   0.096
    4.00   0.054   0.037   0.113   0.054
 EU y SG coinciden (misma tabla); US infiere S_S y S_1 de a_g, así que no sustituye a los mapas de ASCE 7.
-AU (AS 1170.4), C_h(T) de la clase Ce frente a la Tabla 6.4 (fuente secundaria):
-  T = 0.00: 1.30/1.30  T = 0.05: 2.49/2.49  T = 0.10: 3.68/3.68  T = 0.30: 3.68/3.68  T = 1.00: 1.25/1.25  T = 2.00: 0.47/0.47
-  desviación máxima 0.1%; con a_g = 0.25 g da 0.92 g en la meseta.
+AU (AS 1170.4), C_h(T) del paquete frente a la Tabla 6.4 (fuente secundaria):
+  clase   0.00   0.05   0.10   0.30   0.50   1.00   1.50   2.00   3.00   desviación
+  Ae     0.800  1.575  2.350  2.347  1.408  0.704  0.469  0.264  0.117   0.0%
+  Be     1.000  1.970  2.940  2.933  1.760  0.880  0.587  0.330  0.147   0.0%
+  Ce     1.300  2.490  3.680  3.680  2.500  1.250  0.833  0.468  0.208   0.0%
+  De     1.100  2.390  3.680  3.680  3.680  1.980  1.320  0.743  0.330   0.0%
+  Ee     1.100  2.390  3.680  3.680  3.680  3.080  2.053  1.155  0.513   0.0%
+  Clase desconocida → ValueError: soil_class 'X' no válida para AU: use una de ['Ae', 'Be', 'Ce', 'De', 'Ee'] o A..E
+  Con a_g = 0.25 g la clase Ce da 0.92 g en la meseta.
 
 NSR-10 Bogotá suelo D: Aa = 0.15, Av = 0.2, Fa = 1.50, Fv = 2.00 → meseta 2,5·Aa·Fa = 0.562 g, T_C = 0,48·Av·Fv/(Aa·Fa) = 0.853 s; S_a(1 s) = 0.480 g
 NSR-10 Cali suelo D: Aa = 0.25, Av = 0.25, Fa = 1.30, Fv = 1.90 → meseta 2,5·Aa·Fa = 0.812 g, T_C = 0,48·Av·Fv/(Aa·Fa) = 0.702 s; S_a(1 s) = 0.570 g
@@ -461,7 +467,19 @@ La bisección acota R en [1, 8] y para en cuanto μ cae dentro del 5 %. Para μ 
 <details><summary>Output reale di <code>python examples/accelerogram_intensity_arias_duration_fourier_filtering_baseline_el_centro.py</code></summary>
 
 ```text
-../scripts_repos/run_examples.sh: line 14: $PY: command not found
+El Centro NS: 2688 muestras, 53.8 s, PGA = 0.349 g
+  Intensidad de Arias I_A = 1.824 m/s; D₅₋₉₅ = 24.4 s; duración acotada (|a| > 0,05 g) = 29.3 s
+  Frecuencia dominante (FFT): 1.47 Hz; el 90 % de la amplitud espectral está por debajo de 16.7 Hz
+  Energía por banda (toda la duración): 0.1–1.0 Hz 10 %, 1.0–3.0 Hz 50 %, 3.0–10.0 Hz 35 %, 10.0–25.0 Hz 5 %
+  Ventana de 2 s con más energía: t = 2–4 s
+
+  tratamiento                               PGA [g] PGV [cm/s] PGD [cm] d(final) [cm]
+  crudo                                       0.349       38.1    252.7         252.7
+  línea base (media + tendencia) en a         0.348       37.2     37.0           1.0
+  + paso banda 0,1–20 Hz                      0.341       30.6    196.9        -196.9
+  + línea base en la velocidad (Boore 2001)    0.341       33.2     10.1          -0.0
+
+El registro crudo acumula deriva en el desplazamiento (d final ≠ 0) y la PGA apenas cambia con ningún tratamiento. Quitar media y tendencia a la aceleración fuerza d(final) ≈ 0 por construcción, pero el paso banda solo NO arregla el desplazamiento: el residuo de baja frecuencia y el transitorio de borde del filtro se amplifican al integrar dos veces. Hace falta corregir también la línea base de la velocidad (Boore 2001); así PGV = 33 cm/s, el valor clásico de El Centro NS (Chopra, Fig. 6.1.4: 33,1 cm/s), y PGD = 10 cm (Chopra publica 21 cm con otro procesado: el desplazamiento depende del filtrado, la PGV y la PGA no). Para espectros de respuesta la deriva no importa; para desplazamientos de aisladores sí.
 ```
 
 </details>
@@ -1028,7 +1046,7 @@ Resumen: 40/40 checks OK
 
 ## Limitazioni
 
-- `design_spectrum("AU", …)` (AS 1170.4) segue dalla 1.3 la forma C_h(T) della Tabella 6.4; per la classe Ce coincide con il ramo breve della guida di RAM Structural System e con i valori che di solito si riportano dalla tabella, ma la norma non è stata consultata e una classe di suolo sconosciuta diventa Be senza avviso. `groundmotions` ha un altro ramo AU, diverso e peggiore. Il ramo US ricava S_S = 1,5·a_g e S_1 = 0,6·a_g: serve a confrontare forme, non a ottenere l'accelerazione di progetto di un sito. `ec8_elastic_spectrum` restituisce g e `design_spectrum` restituisce m/s² già divisi per q o R: due convenzioni diverse.
+- `design_spectrum("AU", …)` (AS 1170.4) usa dalla 5.6.2 il C_h(T) della Tabella 6.4 per le cinque classi Ae-Ee (prima Ae, Be ed Ee si discostavano) e una classe sconosciuta solleva `ValueError` (prima diventava Be senza avviso). Le espressioni della tabella sono tratte dalla guida di RAM Structural System, fonte secondaria: la norma non è stata consultata. `groundmotions` 1.3.1 usa la stessa tabella. Il ramo US ricava S_S = 1,5·a_g e S_1 = 0,6·a_g: serve a confrontare forme, non a ottenere l'accelerazione di progetto di un sito. `ec8_elastic_spectrum` restituisce g e `design_spectrum` restituisce m/s² già divisi per q o R: due convenzioni diverse.
 - L'IDA degli edifici (`IncrementalDynamicAnalysis`, `run_ida_isolated`) è lineare: la curva IM–EDP è una retta e il «collasso» è il superamento della soglia di spostamento d'interpiano (4 %), non un'instabilità. L'unico modello non lineare è l'oscillatore bilineare; il metodo N2 riceve la curva di capacità già calcolata.
 - Con il passo della registrazione (dt = 0,02 s, 22 campioni per periodo a T = 0,44 s) Newmark ad accelerazione media dà picchi più alti del 3 % e Wilson-θ del 7 %; per gli spettri di risposta usa `zoh_response_spectrum` (esatto per a_g lineare a tratti) o dt ≤ T/100. Le differenze centrali divergono se dt > T/π del modo più rigido.
 - `SignalProcessor.apply_butterworth_filter` e `baseline_correction` agiscono sull'accelerazione; il solo passa-banda non dà spostamenti fisici (la doppia integrazione amplifica il residuo a bassa frequenza). L'esempio applica la correzione della linea di base anche alla velocità; il pacchetto non ha questa funzione.

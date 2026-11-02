@@ -1,1 +1,13 @@
-../scripts_repos/run_examples.sh: line 14: $PY: command not found
+El Centro NS: 2688 muestras, 53.8 s, PGA = 0.349 g
+  Intensidad de Arias I_A = 1.824 m/s; D₅₋₉₅ = 24.4 s; duración acotada (|a| > 0,05 g) = 29.3 s
+  Frecuencia dominante (FFT): 1.47 Hz; el 90 % de la amplitud espectral está por debajo de 16.7 Hz
+  Energía por banda (toda la duración): 0.1–1.0 Hz 10 %, 1.0–3.0 Hz 50 %, 3.0–10.0 Hz 35 %, 10.0–25.0 Hz 5 %
+  Ventana de 2 s con más energía: t = 2–4 s
+
+  tratamiento                               PGA [g] PGV [cm/s] PGD [cm] d(final) [cm]
+  crudo                                       0.349       38.1    252.7         252.7
+  línea base (media + tendencia) en a         0.348       37.2     37.0           1.0
+  + paso banda 0,1–20 Hz                      0.341       30.6    196.9        -196.9
+  + línea base en la velocidad (Boore 2001)    0.341       33.2     10.1          -0.0
+
+El registro crudo acumula deriva en el desplazamiento (d final ≠ 0) y la PGA apenas cambia con ningún tratamiento. Quitar media y tendencia a la aceleración fuerza d(final) ≈ 0 por construcción, pero el paso banda solo NO arregla el desplazamiento: el residuo de baja frecuencia y el transitorio de borde del filtro se amplifican al integrar dos veces. Hace falta corregir también la línea base de la velocidad (Boore 2001); así PGV = 33 cm/s, el valor clásico de El Centro NS (Chopra, Fig. 6.1.4: 33,1 cm/s), y PGD = 10 cm (Chopra publica 21 cm con otro procesado: el desplazamiento depende del filtrado, la PGV y la PGA no). Para espectros de respuesta la deriva no importa; para desplazamientos de aisladores sí.
