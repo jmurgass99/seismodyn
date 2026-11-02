@@ -28,7 +28,9 @@ Espectros de diseño elásticos (R = q = 1) en g para suelo C, a_g = 0.25 g:
    3.00   0.096   0.050   0.150   0.096
    4.00   0.054   0.037   0.113   0.054
 EU y SG coinciden (misma tabla); US infiere S_S y S_1 de a_g, así que no sustituye a los mapas de ASCE 7.
-AU (AS 1170.4) excluido de la tabla: la rama 0,1–1,5 s de `_au_spectrum` no está acotada y da 8.9 g en 0,1 s, 1.79 g en 0,5 s y 0.89 g en 1 s para a_g = 0.25 g; pendiente de contrastar con la Tabla 6.4 (ver Limitaciones del README).
+AU (AS 1170.4), C_h(T) de la clase Ce frente a la Tabla 6.4 (fuente secundaria):
+  T = 0.00: 1.30/1.30  T = 0.05: 2.49/2.49  T = 0.10: 3.68/3.68  T = 0.30: 3.68/3.68  T = 1.00: 1.25/1.25  T = 2.00: 0.47/0.47
+  desviación máxima 0.1%; con a_g = 0.25 g da 0.92 g en la meseta.
 
 NSR-10 Bogotá suelo D: Aa = 0.15, Av = 0.2, Fa = 1.50, Fv = 2.00 → meseta 2,5·Aa·Fa = 0.562 g, T_C = 0,48·Av·Fv/(Aa·Fa) = 0.853 s; S_a(1 s) = 0.480 g
 NSR-10 Cali suelo D: Aa = 0.25, Av = 0.25, Fa = 1.30, Fv = 1.90 → meseta 2,5·Aa·Fa = 0.812 g, T_C = 0,48·Av·Fv/(Aa·Fa) = 0.702 s; S_a(1 s) = 0.570 g

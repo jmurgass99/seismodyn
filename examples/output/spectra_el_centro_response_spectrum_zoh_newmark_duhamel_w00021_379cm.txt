@@ -15,5 +15,5 @@ El Centro NS: PGA = 0.349 g (ficha 0,349 g), 2688 muestras × 0.02 s = 53.7 s
    4.000       18.114      18.108      18.128      28.45    0.046    1.0000
 
 Ficha W00021: S_d(T = 0,444 s, ξ = 5 %) = 3,79 cm → ZOH 3.804 cm, Newmark 3.927 cm, Duhamel 3.793 cm
-Tiempos: zoh 35 ms, newmark 56 ms, duhamel 7 ms (sin numba; con numba el ZOH baja a milisegundos).
+Tiempos: zoh 49 ms, newmark 55 ms, duhamel 7 ms (sin numba; con numba el ZOH baja a milisegundos).
 Datos tripartitos listos: claves ['periods', 'Sd', 'Sv', 'Sa']; S_a máxima 0.83 g en T = 0.50 s (amplificación 2.39 sobre la PGA).

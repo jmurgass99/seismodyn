@@ -1,5 +1,5 @@
 GET  / → 200
-   {"name": "SeismoDyn", "tagline": "Dinámica estructural: Newmark, IDA, pushover, DDBD", "endpoints": ["/api/dynamics/ddbd", "/api/dynamics/sdof", "/api/dynamics/ida"]}
+   {"name": "SeismoDyn", "tagline": "Dinámica estructural: Newmark, IDA, pushover, DDBD", "endpoints": ["/api/dynamics/ddbd", "/api/dynamics/sdof", "/api/dynamics/ida", "/api/dynamics/frame-earthquake"]}
 POST /api/dynamics/sdof → 200
    {"omega_n_rad_s": 14.142135623730951, "frequency_n_Hz": 2.2507907903927653, "period_n_s": 0.44428829381583657, "omega_d_rad_s": 14.124446891825535, "period_d_s": 0.44484469765792767}
 POST /api/dynamics/ddbd → 200

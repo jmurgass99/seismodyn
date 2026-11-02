@@ -3,7 +3,10 @@
 a_g = 0,25 g en suelo C/D: EN 1998-1 tipo 1 (`SeismicCode.ec8_elastic_spectrum`, en g, con η
 para ξ = 2, 5, 10 y 20 %), y el despachador multinorma `design_spectrum` (m/s², ya dividido
 por R o q) para EU, US (ASCE 7-22 §11.4 con S_S = 1,5·a_g, S_1 = 0,6·a_g), CO (NSR-10 §A.2.6) y SG;
-la rama AU (AS 1170.4) se muestra aparte porque no está acotada. Comprobaciones: meseta EC8 = 2,5·S·a_g; η = √(10/(5 + ξ)) ≥ 0,55; NSR-10
+la rama AU (AS 1170.4) se muestra aparte y su C_h(T) para la clase Ce se compara con la Tabla 6.4:
+la rama corta 1,3 + 23,8·T hasta 0,1 s está tomada de la ayuda de RAM Structural System; la meseta
+3,68, 1,25/T y 1,874/T² desde 1,5 s son los valores que suelen reproducirse de la tabla. Ninguno se
+ha contrastado en la norma. Comprobaciones: meseta EC8 = 2,5·S·a_g; η = √(10/(5 + ξ)) ≥ 0,55; NSR-10
 desde el mapa de ciudades (Bogotá y Cali en suelo D) con Fa/Fv interpolados de las Tablas
 A.2.4-3/4.
 
@@ -37,9 +40,13 @@ def main() -> None:
     for i, t in enumerate(T):
         print(f"  {t:5.2f} " + " ".join(f"{tab[c][i]:7.3f}" for c in codes))
     print("EU y SG coinciden (misma tabla); US infiere S_S y S_1 de a_g, así que no sustituye a los mapas de ASCE 7.")
-    au = design_spectrum("AU", AG, np.array([0.1, 0.5, 1.0]), soil_class="C") / 9.80665
-    print(f"AU (AS 1170.4) excluido de la tabla: la rama 0,1–1,5 s de `_au_spectrum` no está acotada y da {au[0]:.1f} g en 0,1 s, {au[1]:.2f} g en 0,5 s y {au[2]:.2f} g en 1 s para a_g = {AG} g; "
-          "pendiente de contrastar con la Tabla 6.4 (ver Limitaciones del README).\n")
+    Tau = np.array([0.0, 0.05, 0.1, 0.3, 1.0, 2.0])
+    ch = design_spectrum("AU", 1.0, Tau, soil_class="Ce") / 9.80665   # a_g = 1, I = 1, R = 1 → C_h(T)
+    ref = np.array([1.3 + 23.8 * t if t <= 0.1 else 3.68 if t <= 1.25 / 3.68 else 1.25 / t if t <= 1.5 else 1.874 / t ** 2 for t in Tau])
+    dev = np.max(np.abs(ch / ref - 1))
+    print("AU (AS 1170.4), C_h(T) de la clase Ce frente a la Tabla 6.4 (fuente secundaria):")
+    print("  " + "  ".join(f"T = {t:4.2f}: {c:4.2f}/{r:4.2f}" for t, c, r in zip(Tau, ch, ref)))
+    print(f"  desviación máxima {dev:.1%}; con a_g = {AG} g da {AG * ch[2]:.2f} g en la meseta.\n")
 
     for city in ("Bogotá", "Cali"):
         p = NSR10SeismicMap.lookup(city, soil="D")
