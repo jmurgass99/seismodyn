@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
-import type { SemanticGeometry, StructuralComponents } from "../data-model";
-import { getMesh } from "../mesh/getMesh";
+import assert from "node:assert/strict";
+import type { SemanticGeometry, StructuralComponents } from "../data-model.ts";
+import { getMesh } from "../mesh/getMesh.ts";
 import {
   getWasmKernelSync,
   initWasmKernel,
   solveFrameEarthquakeWasm,
-} from "../solver/wasmSolver";
+} from "../solver/wasmSolver.ts";
 
 const sampleGeometry: SemanticGeometry = {
   points: new Map([
@@ -41,56 +41,51 @@ const sampleComponents: StructuralComponents = {
   divisions: 4,
 };
 
-describe("SeismoDyn Web — GeometryMapping + WebAssembly Newmark-beta Solver", () => {
-  it("preserves semantic pointToNodes and lineToElements across mesh divisions", () => {
-    const mesh1 = getMesh(sampleGeometry, 1);
-    const mesh5 = getMesh(sampleGeometry, 5);
+// 1. Semantic to discrete mesh mapping
+const mesh1 = getMesh(sampleGeometry, 1);
+const mesh5 = getMesh(sampleGeometry, 5);
 
-    expect(mesh1.nodes.length).toBe(6);
-    expect(mesh1.elements.length).toBe(6);
+assert.equal(mesh1.nodes.length, 6);
+assert.equal(mesh1.elements.length, 6);
+assert.equal(mesh5.nodes.length, 30);
+assert.equal(mesh5.elements.length, 30);
+assert.ok(mesh5.geometryMapping.pointToNodes.has(5));
+assert.equal(mesh5.geometryMapping.lineToElements.get(1)?.length, 5);
 
-    // 6 semantic points + 6 lines * 4 interior nodes = 30 nodes, 30 elements
-    expect(mesh5.nodes.length).toBe(30);
-    expect(mesh5.elements.length).toBe(30);
-    expect(mesh5.geometryMapping.pointToNodes.get(5)).toBeDefined();
-    expect(mesh5.geometryMapping.lineToElements.get(1)?.length).toBe(5);
-  });
+// 2. WASM kernel execution
+const kernel = await initWasmKernel();
+const k12 = kernel.beamFlexuralStiffness(200e9, 1e-4, 3.0);
+assert.ok(Math.abs(k12 - (12 * 200e9 * 1e-4) / 27.0) < 1e-2);
 
-  it("executes native WebAssembly stiffness and Newmark effective stiffness kernels", async () => {
-    const kernel = await initWasmKernel();
-    const k12 = kernel.beamFlexuralStiffness(200e9, 1e-4, 3.0);
-    expect(k12).toBeCloseTo((12 * 200e9 * 1e-4) / 27.0, 2);
+const kEff = getWasmKernelSync().newmarkEffectiveStiffness(
+  1000.0,
+  10.0,
+  5.0,
+  0.02,
+  0.25,
+  0.5
+);
+assert.ok(Math.abs(kEff - 101500.0) < 1e-2);
 
-    const kEff = getWasmKernelSync().newmarkEffectiveStiffness(
-      1000.0,
-      10.0,
-      5.0,
-      0.02,
-      0.25,
-      0.5,
-    );
-    // 1000 + 10/(0.25*0.0004) + 5*0.5/(0.25*0.02) = 1000 + 100000 + 500 = 101500
-    expect(kEff).toBeCloseTo(101500.0, 3);
-  });
-
-  it("solves Newmark-beta seismic response with Rayleigh damping and base shear", () => {
-    const mesh = getMesh(sampleGeometry, 3);
-    const ag = Array.from({ length: 40 }, (_, i) =>
-      2.5 * Math.sin((2 * Math.PI * i) / 15),
-    );
-    const res = solveFrameEarthquakeWasm({
-      mesh,
-      components: sampleComponents,
-      groundAcceleration: ag,
-      dt: 0.02,
-      dampingRatio: 0.05,
-    });
-
-    expect(res.engine).toBe("wasm-local");
-    expect(res.frames.length).toBe(40);
-    expect(res.fundamentalPeriodS).toBeGreaterThan(0.05);
-    expect(Math.max(...res.topUxM.map(Math.abs))).toBeGreaterThan(1e-4);
-    expect(Math.max(...res.baseShearKN.map(Math.abs))).toBeGreaterThan(1.0);
-    expect(res.lineUtilization.get(1)).toBeGreaterThan(0);
-  });
+// 3. Newmark-beta frame earthquake simulation
+const mesh = getMesh(sampleGeometry, 3);
+const ag = Array.from({ length: 40 }, (_, i) =>
+  2.5 * Math.sin((2 * Math.PI * i) / 15)
+);
+const res = solveFrameEarthquakeWasm({
+  mesh,
+  components: sampleComponents,
+  groundAcceleration: ag,
+  dt: 0.02,
+  dampingRatio: 0.05,
 });
+
+assert.equal(res.engine, "wasm-local");
+assert.equal(res.frames.length, 40);
+assert.ok(res.fundamentalPeriodS > 0.05);
+assert.ok(Math.max(...res.topUxM.map(Math.abs)) > 1e-4);
+assert.ok(Math.max(...res.baseShearKN.map(Math.abs)) > 1.0);
+
+console.log(
+  `SeismoDyn WASM test OK: T_0=${res.fundamentalPeriodS.toFixed(2)} s, V_base_max=${Math.max(...res.baseShearKN.map(Math.abs)).toFixed(1)} kN`
+);

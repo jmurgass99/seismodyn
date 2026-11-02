@@ -7,7 +7,7 @@
     "dev": "vite --open",
     "build": "vite build",
     "preview": "vite preview --open",
-    "test": "vitest run",
+    "test": "node src/__tests__/frameEarthquake.test.ts",
     "build:wasm": "emcc ./src/solver/cpp/frameSolver.cpp -o ./src/solver/cpp/built/frameSolver.wasm -O3 -s STANDALONE_WASM --no-entry -s EXPORTED_FUNCTIONS=_newmarkEffectiveStiffness,_beamFlexuralStiffness"
   },
   "dependencies": {

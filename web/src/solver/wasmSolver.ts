@@ -3,7 +3,7 @@ import type {
   EarthquakeSimulationResult,
   MemberSectionProps,
   StructuralComponents,
-} from "../data-model";
+} from "../data-model.ts";
 
 // Embedded binary of ./cpp/built/frameSolver.wasm so WebAssembly.instantiate
 // works identically in Vite browser bundles and Node/Vitest without network I/O.

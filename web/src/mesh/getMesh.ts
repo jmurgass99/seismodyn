@@ -3,7 +3,7 @@ import type {
   DiscreteMesh,
   GeometryMapping,
   SemanticGeometry,
-} from "../data-model";
+} from "../data-model.ts";
 
 /**
  * Generates a subdivided finite-element mesh from semantic points and lines,
