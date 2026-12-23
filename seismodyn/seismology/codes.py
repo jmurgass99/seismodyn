@@ -8,15 +8,20 @@ class SeismicCode:
         aa, av: Acceleration coefficients
         fa, fv: Site amplification factors
         i: Importance factor
+
+        NSR-10 A.2.6.1: TC = 0.48·Av·Fv/(Aa·Fa), TL = 2.4·Fv, T0 = 0.1·Av·Fv/(Aa·Fa).
+        The rising branch T < T0 (A.2.6-7) is only allowed by A.2.6.1.3 in dynamic
+        analysis and for modes other than the fundamental one; for the fundamental
+        mode or the equivalent static force use the plateau 2.5·Aa·Fa·I.
         """
         if periods is None:
             periods = np.linspace(0.01, 5.0, 500)
             
         sa = np.zeros(len(periods))
         
-        tc = 0.48 * (av * fv) / (aa * fa)
-        tl = 2.4 * fv / fa
-        to = 0.1 * tc
+        tc = 0.48 * (av * fv) / (aa * fa)      # (A.2.6-2)
+        tl = 2.4 * fv                          # (A.2.6-4)
+        to = 0.1 * (av * fv) / (aa * fa)       # (A.2.6-6)
         
         for idx, t in enumerate(periods):
             if t < to:

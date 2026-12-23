@@ -1,7 +1,7 @@
 """Tests para la auditoría de derivas (drift_audit.py)."""
 from __future__ import annotations
-import sys
-from unittest.mock import MagicMock
+from types import SimpleNamespace
+
 import pytest
 
 from seismodyn.analysis.drift_audit import (
@@ -54,21 +54,82 @@ def test_drift_audit_failures():
     assert results[1].max_drift_ratio == pytest.approx(0.030)
 
 
-def test_oapi_extraction_mocked():
-    # Mockear el cliente SAP2000
-    sap = MagicMock()
-    model = sap.SapModel
-    model.PointObj.GetNameList.return_value = (0, 2, ["1", "2"])
-    model.PointObj.GetCoordCartesian.side_effect = [
-        (0.0, 0.0, 3.0, 0),
-        (0.0, 0.0, 6.0, 0)
-    ]
-    
-    auditor = StoryDriftAuditor()
-    storeys = auditor.extract_from_sap2000(sap)
-    
-    assert len(storeys) == 2
-    assert storeys[0].storey_name == "Piso_1"
-    assert storeys[0].height_m == 3.0
-    assert storeys[1].storey_name == "Piso_2"
-    assert storeys[1].height_m == 6.0
+def test_combinacion_xy_segun_irregularidad():
+    """A.6.3.1.1: mayor dirección; A.6.3.1.2 (1aP/1bP): raíz de suma de cuadrados."""
+    piso = [DriftStoreyData("N1", 3.0, 0.024, 0.018)]          # 0,8 % y 0,6 %
+    regular = StoryDriftAuditor(R_factor=1.0).audit_storey_drifts(piso)[0]
+    irregular = StoryDriftAuditor(R_factor=1.0, torsional_irregularity=True).audit_storey_drifts(piso)[0]
+    assert regular.max_drift_ratio == pytest.approx(0.008)
+    assert irregular.max_drift_ratio == pytest.approx(0.010)
+
+
+class _FakeSap:
+    """SapModel con las firmas y el orden de retorno del Ejemplo 7 (Python) de CSI."""
+
+    COORDS = {"10": (2.0, 1.0, 4.0), "20": (2.0, 1.0, 7.0), "99": (5.0, 1.0, 7.0)}
+    DISPL = {("SX", "10"): (0.011, 0.9), ("SX", "20"): (0.019, 0.9),
+             ("SY", "10"): (0.9, -0.004), ("SY", "20"): (0.9, -0.013)}
+
+    def __init__(self, n=1, step_type="", ret=0):
+        self.n, self.step_type, self.ret = n, step_type, ret
+        self.units, self.case = 6, None
+        self.PointObj = SimpleNamespace(GetCoordCartesian=lambda name, x, y, z: [*self.COORDS[name], 0])
+        self.Results = SimpleNamespace(
+            Setup=SimpleNamespace(DeselectAllCasesAndCombosForOutput=self._deselect,
+                                  SetCaseSelectedForOutput=self._select),
+            JointDispl=self._joint_displ)
+
+    @property
+    def SapModel(self):
+        return self
+
+    def GetPresentUnits(self):
+        return self.units
+
+    def SetPresentUnits(self, u):
+        self.units = u
+        return 0
+
+    def _deselect(self):
+        self.case = None
+        return 0
+
+    def _select(self, case):
+        self.case = case
+        return 0
+
+    def _joint_displ(self, name, item_type, *placeholders):
+        assert self.units == 10 and item_type == 0 and len(placeholders) == 12
+        u1, u2 = self.DISPL[self.case, name]
+        n, z = self.n, [0.0] * self.n
+        return [n, [name] * n, [name] * n, [self.case] * n, [self.step_type] * n, z,
+                [u1] * n, [u2] * n, z, z, z, z, self.ret]
+
+
+_KW = dict(load_case_x="SX", load_case_y="SY")
+
+
+def test_sap2000_lee_los_desplazamientos_del_modelo():
+    sap = _FakeSap()
+    pisos = StoryDriftAuditor().extract_from_sap2000(sap, joints=["20", "10"], base_elevation_m=1.0, **_KW)
+    assert [(p.storey_name, p.height_m, p.disp_x_elastic_m, p.disp_y_elastic_m) for p in pisos] == [
+        ("Piso_10", 3.0, 0.011, -0.004), ("Piso_20", 6.0, 0.019, -0.013)]
+    assert sap.units == 6                                        # unidades del usuario restauradas
+    res = StoryDriftAuditor(R_factor=1.0).audit_storey_drifts(pisos)
+    assert res[1].elastic_drift_x == pytest.approx(0.008 / 3)
+    assert res[1].elastic_drift_y == pytest.approx(0.009 / 3)
+
+
+@pytest.mark.parametrize("sap, exc", [
+    (_FakeSap(n=0), RuntimeError), (_FakeSap(ret=1), RuntimeError),
+    (_FakeSap(n=2, step_type="Step"), ValueError), (_FakeSap(step_type="Max"), ValueError)])
+def test_sap2000_rechaza_resultados_no_validos(sap, exc):
+    with pytest.raises(exc):
+        StoryDriftAuditor().extract_from_sap2000(sap, joints=["10", "20"], **_KW)
+    assert sap.units == 6
+
+
+@pytest.mark.parametrize("joints", [[], ["10", "10"], ["10", "99"]])
+def test_sap2000_rechaza_nudos_que_no_forman_una_vertical(joints):
+    with pytest.raises(ValueError):
+        StoryDriftAuditor().extract_from_sap2000(_FakeSap(), joints=joints, **_KW)

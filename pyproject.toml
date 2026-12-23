@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seismodyn"
-version = "5.6.2"
+version = "5.6.3"
 description = "Dinámica estructural y sísmica: SDOF/MDOF, Newmark/Wilson/ZOH/Duhamel, análisis modal y espectral, espectros EC8/ASCE 7/NSR-10, pushover N2, IDA, DDBD, aislamiento de base, TMD/TLD/amortiguadores, fragilidad y pérdidas, API REST. 35 casos de uso ejecutados."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -35,7 +35,7 @@ ui = ["streamlit>=1.30", "plotly>=5.18"]
 ml = ["scikit-learn>=1.3"]
 test = ["pytest>=7.0", "pytest-cov>=4.0", "coverage>=7.0", "pytest-timeout>=2.1"]
 api = ["fastapi>=0.100", "uvicorn[standard]>=0.20", "httpx>=0.25"]
-memos = ["handcalcs>=1.6"]
+memos = ["handcalcs>=1.6,<2"]
 
 [project.urls]
 Homepage = "https://github.com/jmurgass99/seismodyn"

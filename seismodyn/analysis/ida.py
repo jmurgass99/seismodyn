@@ -28,17 +28,8 @@ def _ida_worker(args: tuple) -> Dict:
     scale = (pga * 9.81) / original_pga
     scaled_accel = record * scale
 
-    n_dof = system.mass_matrix.shape[0]
-    dof_types = getattr(system, "dof_types", None)
-    if dof_types is not None:
-        influence_vec = np.array([1.0 if t == "translation" else 0.0 for t in dof_types])
-    else:
-        translation_dofs = getattr(system, "translation_dofs", None)
-        if translation_dofs is not None:
-            influence_vec = np.zeros(n_dof)
-            influence_vec[translation_dofs] = 1.0
-        else:
-            influence_vec = np.ones(n_dof)
+    system.require_one_lateral_dof_per_story("El IDA")
+    influence_vec = system.seismic_influence()
     F = -system.mass_matrix @ np.outer(scaled_accel, influence_vec).T
     F = F.T
 
@@ -78,6 +69,7 @@ class IncrementalDynamicAnalysis:
         inelástica bilineal equivalente de posfluencia (Vamvatsikos & Cornell, 2002)
         cuando la demanda elástica supera `yield_drift`.
         """
+        self.system.require_one_lateral_dof_per_story("El IDA")
         results = []
         max_drifts = []
         
@@ -90,17 +82,7 @@ class IncrementalDynamicAnalysis:
             scaled_accel = self.record * scale
             
             # Prepare force for MDOF
-            n_dof = self.system.mass_matrix.shape[0]
-            dof_types = getattr(self.system, "dof_types", None)
-            if dof_types is not None:
-                influence_vec = np.array([1.0 if t == "translation" else 0.0 for t in dof_types])
-            else:
-                translation_dofs = getattr(self.system, "translation_dofs", None)
-                if translation_dofs is not None:
-                    influence_vec = np.zeros(n_dof)
-                    influence_vec[translation_dofs] = 1.0
-                else:
-                    influence_vec = np.ones(n_dof)
+            influence_vec = self.system.seismic_influence()
             F = -self.system.mass_matrix @ np.outer(scaled_accel, influence_vec).T
             F = F.T
             

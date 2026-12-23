@@ -22,7 +22,7 @@ Between the classroom exercise and the commercial model there is a gap: you need
 
 **Don't use it for**
 
-- nonlinear analysis of complete frames: the bilinear oscillator is a single degree of freedom; the building IDA is linear (drift grows in proportion to PGA and «collapse» is the crossing of a threshold), and the pushover receives the capacity curve, it does not compute it;
+- nonlinear analysis of complete frames: the bilinear oscillator is a single degree of freedom; the building IDA is linear (drift grows in proportion to PGA and «collapse» is the crossing of a threshold), the built-in pushover only covers shear buildings, and the N2 method receives the capacity curve, it does not compute it;
 - obtaining the design acceleration of a site: the US branch infers S_S and S_1 from a_g and does not replace the ASCE 7 maps; the AU branch (AS 1170.4) reproduces Table 6.4 only according to secondary sources (see Limitations);
 - professional record processing: `SignalProcessor` filters and baseline-corrects the acceleration; the velocity correction needed for physical displacements is assembled by hand in the example;
 - losses with real prices: the default fragilities are HAZUS ones and the consequence functions are in reference dollars, not in project costs.
@@ -306,6 +306,7 @@ Caughey con tres términos clava los tres amortiguamientos; Rayleigh fija los do
 
 ```text
 Pórtico empotrado: 6 GDL con masa tras condensar giros; T = [0.5358 0.0474 0.0365] s (los tres primeros)
+Masa sísmica horizontal 41.1 t; masa efectiva por modo [100.   0.   0.] % (suma de los seis 100.0 %)
 Idealización de edificio cortante con dintel rígido: k = 24·EI_c/H³ = 10.15 MN/m, m ≈ 41.2 t → T = 0.4006 s (+33.8 % respecto al FEM: el dintel IPE 400 no es rígido)
 Con el dintel 10⁴ veces más rígido el FEM da T₁ = 0.4003 s, -0.1 % de la fórmula cerrada (la diferencia restante es la masa distribuida de los pilares).
 
@@ -401,17 +402,17 @@ S_e en g; ξ = 5 % es η = 1; con ξ = 20 % la meseta baja a 0,632 veces.
 
 Espectros de diseño elásticos (R = q = 1) en g para suelo C, a_g = 0.25 g:
   T [s]      EU      US      CO      SG
-   0.05   0.395   0.210   0.488   0.395
-   0.10   0.503   0.300   0.675   0.503
-   0.20   0.719   0.300   0.750   0.719
-   0.30   0.719   0.300   0.750   0.719
-   0.50   0.719   0.300   0.750   0.719
-   0.75   0.575   0.200   0.600   0.575
-   1.00   0.431   0.150   0.450   0.431
-   1.50   0.287   0.100   0.300   0.287
-   2.00   0.216   0.075   0.225   0.216
-   3.00   0.096   0.050   0.150   0.096
-   4.00   0.054   0.037   0.113   0.054
+   0.05   0.395   0.210   0.447   0.395
+   0.10   0.503   0.300   0.607   0.503
+   0.20   0.719   0.300   0.719   0.719
+   0.30   0.719   0.300   0.719   0.719
+   0.50   0.719   0.300   0.719   0.719
+   0.75   0.575   0.200   0.620   0.575
+   1.00   0.431   0.150   0.465   0.431
+   1.50   0.287   0.100   0.310   0.287
+   2.00   0.216   0.075   0.232   0.216
+   3.00   0.096   0.050   0.155   0.096
+   4.00   0.054   0.037   0.108   0.054
 EU y SG coinciden (misma tabla); US infiere S_S y S_1 de a_g, así que no sustituye a los mapas de ASCE 7.
 AU (AS 1170.4), C_h(T) del paquete frente a la Tabla 6.4 (fuente secundaria):
   clase   0.00   0.05   0.10   0.30   0.50   1.00   1.50   2.00   3.00   desviación
@@ -619,25 +620,26 @@ El modelo lineal-equivalente (K_eff, β_eff) es el de anteproyecto de AASHTO/ASC
 
 ```text
 Pórtico RC 4 pisos, deriva 1,5 %, μ = 3, espectro EC8 a_g = 0,30 g:
-   Paso 1: Δtop = 188 mm, drift target = 1.50%
+   Paso 1: Δtop = 188 mm, drift target = 1.50% en el piso 1
    Paso 2: Δd = 138.7 mm, Me = 384917.0 kg, He = 9.25 m
    Paso 3: ξeq = 17.0% (μ = 3.0)
+   Paso 4: espectro EC8 con a_g = 0.30 g, S = 1.00, T_C = 0.60 s, T_D = 2.00 s
    Paso 4-5: Te = 1.839 s (Sd[Te] = 138.7 mm)
-   Paso 6: Vb = 623.2 kN, Ke = 4.49 MN/m
+   Paso 6: Vb = 623.1 kN, Ke = 4.49 MN/m
 
   piso z [m]  m [t] Δ_i [mm] F_i [kN] V_i [kN]
-     1   3.5  117.6     52.5     72.1    623.2
-     2   6.5  116.7     97.5    132.8    551.2
-     3   9.5  116.7    142.5    194.2    418.3
-     4  12.5  102.4    187.5    224.2    224.2
-  Σ F_i = 623.2 kN = V_b; M_e/M_total = 0.849; H_e/H = 0.740
+     1   3.5  117.6     52.5     72.1    623.1
+     2   6.5  116.7     97.5    132.8    551.0
+     3   9.5  116.7    142.5    194.1    418.2
+     4  12.5  102.4    187.5    224.1    224.1
+  Σ F_i = 623.1 kN = V_b; M_e/M_total = 0.849; H_e/H = 0.740
 
 Ficha W00046 (μ = 1,147): ξ_eq = 0,05 + 0,565·(μ − 1)/(μ·π) = 0.0730 (ficha 0,073); η = √(10/(5 + 100·ξ)) = 0.9015 (ficha 0,902)
 
-Memoria handcalcs: Δ_d = 138.7 mm, M_e = 384.9 t, H_e = 9.25 m, ξ_eq = 17.0 %, K_e = 4.49 MN/m, V_b = 623.2 kN; LaTeX de 2085 caracteres (3 bloques)
+Memoria handcalcs: Δ_d = 138.7 mm, M_e = 384.9 t, H_e = 9.25 m, ξ_eq = 17.0 %, K_e = 4.49 MN/m, V_b = 623.1 kN; LaTeX de 2085 caracteres (3 bloques)
   Primera línea del LaTeX: $$
 
-Con deriva 2 % la demanda Δ_d = 185 mm supera la meseta de desplazamiento del espectro de a_g = 0,30 g (AVISO: Sd(Tmax) < Δd; espectro no contiene la demanda objeti…): el paquete lo avisa y T_e queda en el borde; hace falta más a_g o menos deriva, no un pórtico más flexible.
+Con deriva 2 % la demanda Δ_d = 185 mm supera la meseta de desplazamiento del espectro de a_g = 0,30 g (AVISO: el espectro no llega a Δd (máximo 151 mm < 185 mm); no hay T_e que cumpla y se toma el inicio de la meseta); hace falta más a_g o menos deriva, no un pórtico más flexible.
 DDBD parte del desplazamiento admisible y deriva la resistencia; el método basado en fuerzas hace lo contrario y suele dar periodos elásticos que no se corresponden con la respuesta agrietada.
 ```
 
@@ -720,11 +722,11 @@ Edificio 5 pisos, ξ = 0.02: T₁ = 0.624 s, masa efectiva modo 1 = 88.0 t (88 %
 TMD Den Hartog sobre el modo 1 (μ = 4 % de la masa efectiva): m_t = 3.52 t, f_t = 1.540 Hz, ξ_t = 0.115, c_t = 7.9 kN·s/m
 
   magnitud                          sin TMD    con TMD  razón
-  u cubierta máx [mm]                 109.1       92.5   0.85
+  u cubierta máx [mm]                 109.1       94.6   0.87
   deriva máx [%]                        1.0        0.8   0.81
-  cortante basal máx [kN]             784.7      635.3   0.81
-  u cubierta RMS t > 20 s [mm]         7.09       4.92   0.69
-  carrera del TMD respecto a la cubierta: 210 mm
+  cortante basal máx [kN]             784.7      631.9   0.81
+  u cubierta RMS t > 20 s [mm]         7.09       5.05   0.71
+  carrera del TMD respecto a la cubierta: 235 mm
 
 Amortiguamiento modal equivalente del conjunto en el modo 1: 0.062 frente a 0.020 del edificio solo.
 El TMD recorta sobre todo la cola de la respuesta (RMS) y menos el pico; para sismo el control de desplazamientos pide más masa o aislamiento, no un TMD.
@@ -882,14 +884,14 @@ La penalización cuadrática deja el óptimo justo en la restricción activa; co
 Memoria generada: 31 líneas de Markdown, huella DJM-67F328E346E2FDF9; ficheros: ['html', 'markdown']
 Extracto:
    # Edificio de oficinas 4 plantas — respuesta sísmica
-   _Calc memo generated by SeismoDyn on 2026-11-02 20:03_  
+   _Calc memo generated by SeismoDyn on 2026-12-23 16:47_  
    _Engineer: **J. Murgas**_  
    _Fingerprint: `DJM-67F328E346E2FDF9`_
    | T1 [s] | 0.4835 |
    | Max story drift [%] | 0.497 |
    | Max base shear [kN] | 521.67 |
 
-Anexo de procedencia del paquete: 22 coeficientes con cita confirmada y 30 sin confirmar (dos números, nunca sumados);
+Anexo de procedencia del paquete: 23 coeficientes con cita confirmada y 29 sin confirmar (dos números, nunca sumados);
   tests citados que no existen: 0; motores que no existen: 0
   anexo en Markdown de 76 líneas; primera línea: ## Anexo de trazabilidad — SeismoDyn
 python-docx y markdown no están instalados aquí, así que `save` deja .md y .html (el HTML cae a <pre>); con ellos añade el .docx.
@@ -927,9 +929,9 @@ GET  / → 200
 POST /api/dynamics/sdof → 200
    {"omega_n_rad_s": 14.142135623730951, "frequency_n_Hz": 2.2507907903927653, "period_n_s": 0.44428829381583657, "omega_d_rad_s": 14.124446891825535, "period_d_s": 0.44484469765792767}
 POST /api/dynamics/ddbd → 200
-   {"Vb_base_shear": 701952.2682403808, "Te_effective_period_s": 2.000750187546887, "Ke_effective_stiffness": 3796129.774344964, "delta_d_design_disp": 0.18491261099246936, "Me_effective_mass": 384916.95951931947, "He_effective_height": 9.245630549623469, "xi_eq_equiv_damping": 0.1698967237958945, "Fi_story_forces": [81185.66753055547, 149619.50462901563, 218674.66061163822, 252472.43546917144], "delta_profile": [0.07, 
+   {"warnings": ["AVISO: el espectro no llega a Δd (máximo 151 mm < 185 mm); no hay T_e que cumpla y se toma el inicio de la meseta"], "Vb_base_shear": 701952.2682403808, "Te_effective_period_s": 2.000750187546887, "Ke_effective_stiffness": 3796129.774344964, "delta_d_design_disp": 0.18491261099246936, "Me_effective_mass": 384916.95951931947, "He_effective_height": 9.245630549623469, "xi_eq_equiv_damping": 0.16989672379
 POST /api/dynamics/ida → 200
-   {"pga_g": [0.1, 0.2, 0.3, 0.5, 0.7, 1.0], "max_drift": [0.001195243314280892, 0.002390486628561784, 0.0035857299428426683, 0.005976216571404304, 0.008366703199966139, 0.011952433142808609], "collapse_pga_g": null, "n_stories": 3}
+   {"pga_g": [0.1, 0.2, 0.3, 0.5, 0.7, 1.0], "max_drift": [0.0011952433142808643, 0.0023904866285617285, 0.003585729942842558, 0.005976216571404218, 0.00836670319996624, 0.011952433142808435], "collapse_pga_g": null, "n_stories": 3}
    curva IDA: 0.1 g → 0.12 %, 0.2 g → 0.24 %, 0.3 g → 0.36 %, 0.5 g → 0.60 %, 0.7 g → 0.84 %, 1.0 g → 1.20 %; colapso en None g
 POST /api/dynamics/sdof sin stiffness → 400
    {"detail": "falta parámetro 'stiffness'"}
@@ -1047,12 +1049,16 @@ Resumen: 40/40 checks OK
 ## Limitations
 
 - `design_spectrum("AU", …)` (AS 1170.4) uses the C_h(T) of Table 6.4 for the five site classes Ae-Ee since 5.6.2 (before, Ae, Be and Ee deviated) and an unknown site class raises `ValueError` (before, it silently became Be). The table expressions are taken from the RAM Structural System help, a secondary source: the standard itself has not been consulted. `groundmotions` 1.3.1 uses the same table. The US branch infers S_S = 1.5·a_g and S_1 = 0.6·a_g: it is good for comparing shapes, not for obtaining the design acceleration of a site. `ec8_elastic_spectrum` returns g and `design_spectrum` returns m/s² already divided by q or R: two different conventions.
+- Since 5.6.3, `design_spectrum("EU"/"SG", …)` with q > 1 gives the design spectrum of §3.2.2.5 (2/3·a_g·S at T = 0 and lower bound β·a_g, β = 0.2 by default), not the elastic one divided by q; it covers Type 1 only. `design_spectrum("CO", …)` interpolates Fa and Fv from Tables A.2.4-3 and A.2.4-4. The rising branch of NSR-10 (T < T₀) is only valid in dynamic analysis for modes other than the fundamental one (A.2.6.1.3).
+- `StoryDriftAuditor.extract_from_sap2000` has been tested with a stand-in for the API, not with real SAP2000, and rejects response spectrum and multi-step cases. `R_factor` only applies if the displacements come from forces already divided by R.
+- `MDOFSystem.perform_nonlinear_pushover` is only valid for shear buildings with elastic-perfectly-plastic storeys: the first storey to yield forms the mechanism and the curve goes flat, with no P-Delta or hardening. `ModalResponseSpectrumAnalysis` and `IncrementalDynamicAnalysis` require one lateral DOF per storey and reject `FrameAssembler` frames, whose modal masses are correct since 5.6.3.
+- `design_ddbd` scales the profile so that the largest storey drift equals the target. It does not apply the higher-mode factor ω_θ or the additional roof force, and the wall and dual profiles are simplified parabolas. Without `ag_g` it uses 0.30 g and warns about it.
 - The building IDA (`IncrementalDynamicAnalysis`, `run_ida_isolated`) is linear: the IM–EDP curve is a straight line and «collapse» is the crossing of the drift threshold (4 %), not an instability. The only nonlinear model is the bilinear oscillator; the N2 method receives the capacity curve already computed.
 - With the record's time step (dt = 0.02 s, 22 samples per period at T = 0.44 s) average-acceleration Newmark gives peaks 3 % high and Wilson-θ 7 %; for response spectra use `zoh_response_spectrum` (exact for piecewise-linear a_g) or dt ≤ T/100. Central differences diverge if dt > T/π of the stiffest mode.
 - `SignalProcessor.apply_butterworth_filter` and `baseline_correction` act on the acceleration; band-pass filtering alone does not give physical displacements (the double integration amplifies the low-frequency residue). The example also applies the baseline correction to the velocity; the package does not have that function.
 - `design_tld` uses linear shallow-water theory with a fixed effective damping of 0.05 (screens assumed): the frequency comes from (L, h) and the dissipation is not computed. The TMD of `control.tmd` is linear and Den Hartog's; Sadek's seismic variant is in `systems.tmd.design_tmd`.
 - The default fragilities are HAZUS ones for concrete frames and the consequence functions are in reference dollars; the hazard curve is a power-law fit to two points. They are for comparing alternatives, not for valuing a building.
-- The provenance annex declares 22 coefficients with a confirmed citation and 30 unconfirmed; `services.report` produces Markdown and HTML, and .docx only if `python-docx` is installed.
+- The provenance annex declares 23 coefficients with a confirmed citation and 29 unconfirmed; `services.report` produces Markdown and HTML, and .docx only if `python-docx` is installed.
 - The REST API computes the IDA with a synthetic record (noise × envelope) to avoid transporting accelerograms; for a real record use `IncrementalDynamicAnalysis` directly. The Streamlit dashboard (`app/`) and the scikit-learn predictor (`ml` extra) are not covered by the examples.
 - `CostOptimizer` uses a quadratic penalty and L-BFGS-B may return `converged = False` when it stops at the penalty step even though the optimum matches the iterated minimum stiffness.
 

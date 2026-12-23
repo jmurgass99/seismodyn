@@ -24,26 +24,37 @@ class SpectrumInput:
     ag_g: float                    # PGA (g)
     soil_class: str = "B"          # A-E (EU/SG/US) o Ae-Ee (AU) o A-E (CO)
     importance: float = 1.0
-    R_or_q: float = 1.0            # R (US/CO) o q (EU/SG)
+    R_or_q: float = 1.0            # R (US/CO) o q (EU/SG); en EU/SG, q > 1 activa §3.2.2.5
     Mw: float = 7.5                # AU usa M_w en spectrum hazard
-    design_spectrum_ec8: bool = False
-    beta_ec8: float = 0.20
+    design_spectrum_ec8: bool = False  # fuerza §3.2.2.5 también con q = 1
+    beta_ec8: float = 0.20         # β de §3.2.2.5(4)P; 0,2 recomendado, lo fija el Anejo Nacional
+    av_g: float | None = None      # CO: Av (g); None = igual a ag_g (Aa)
 
 
 def _eu_sg_spectrum(periods: np.ndarray, inp: SpectrumInput,
                       type1: bool = True) -> np.ndarray:
-    """EN 1998-1 Type 1/2, Tabla 3.2/3.3 (§3.2.2.2 elástico o §3.2.2.5 diseño)."""
+    """EN 1998-1 Tipo 1, Tabla 3.2: elástico (§3.2.2.2) o de diseño (§3.2.2.5).
+
+    Con q > 1 se usa siempre el espectro de diseño, expresiones (3.13)-(3.16). NO es el
+    elástico dividido por q: en T = 0 vale 2/3·a_g·S sea cual sea q, y a partir de T_C no
+    baja de β·a_g.
+    """
     params_t1 = {
         "A": (1.0, 0.15, 0.4, 2.0), "B": (1.2, 0.15, 0.5, 2.0),
         "C": (1.15, 0.20, 0.6, 2.0), "D": (1.35, 0.20, 0.8, 2.0),
         "E": (1.4, 0.15, 0.5, 2.0),
     }
-    p = params_t1.get(inp.soil_class, params_t1["B"])
-    S, TB, TC, TD = p
+    if inp.soil_class not in params_t1:
+        raise ValueError(
+            f"soil_class {inp.soil_class!r} no válida para {inp.code}: use una de {sorted(params_t1)}"
+        )
+    S, TB, TC, TD = params_t1[inp.soil_class]
     ag = inp.ag_g * 9.80665 * inp.importance
-    q = max(inp.R_or_q, 1.0)
+    q = inp.R_or_q
+    if q < 1.0:
+        raise ValueError(f"q = {q} no válido: el coeficiente de comportamiento de EC8 es >= 1")
     Sa = np.zeros_like(periods, dtype=float)
-    if inp.design_spectrum_ec8:
+    if inp.design_spectrum_ec8 or q > 1.0:
         beta = inp.beta_ec8
         for i, T in enumerate(periods):
             if T < TB:
@@ -65,7 +76,7 @@ def _eu_sg_spectrum(periods: np.ndarray, inp: SpectrumInput,
             val = ag * S * 2.5 * (TC / T)
         else:
             val = ag * S * 2.5 * (TC * TD / (T * T))
-        Sa[i] = val / inp.R_or_q
+        Sa[i] = val
     return Sa
 
 
@@ -136,30 +147,17 @@ def _au_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
 
 
 def _co_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
-    """NSR-10 §A.2.6 — espectro de diseño Sa = α·Aa·Fa·I"""
-    Fa_table = {"A": 0.8, "B": 1.0, "C": 1.2, "D": 1.5, "E": 1.7}
-    Fv_table = {"A": 0.8, "B": 1.0, "C": 1.5, "D": 2.0, "E": 2.5}
-    Fa = Fa_table.get(inp.soil_class, 1.2)
-    Fv = Fv_table.get(inp.soil_class, 1.5)
+    """NSR-10 §A.2.6.1, con Fa(Aa) y Fv(Av) interpolados de las Tablas A.2.4-3 y A.2.4-4."""
+    from ..seismology.codes import SeismicCode
+    from ..seismology.nsr10_map import _FA, _FV, _interp_factor
+
     Aa = inp.ag_g
-    Av = Aa
-    SDS = 2.5 * Aa * Fa * inp.importance
-    SD1 = 1.2 * Av * Fv * inp.importance
-    Tc = SD1 / max(SDS, 1e-9)
-    T0 = 0.2 * Tc
-    TL = 4.0
-    Sa = np.zeros_like(periods, dtype=float)
-    for i, T in enumerate(periods):
-        if T <= T0 and T0 > 0:
-            val = SDS * (0.4 + 0.6 * T / T0)
-        elif T <= Tc:
-            val = SDS
-        elif T <= TL:
-            val = SD1 / T
-        else:
-            val = SD1 * TL / (T * T)
-        Sa[i] = val * 9.80665 / inp.R_or_q
-    return Sa
+    Av = Aa if inp.av_g is None else inp.av_g
+    # _interp_factor rechaza un perfil desconocido (y el F, que exige estudio de sitio).
+    Fa = _interp_factor(_FA, inp.soil_class, Aa)
+    Fv = _interp_factor(_FV, inp.soil_class, Av)
+    _, sa_g = SeismicCode.nsr10_spectrum(Aa, Av, Fa, Fv, inp.importance, periods=periods)
+    return sa_g * 9.80665 / inp.R_or_q
 
 
 def multi_code_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
