@@ -1,10 +1,16 @@
-"""Suite 1.2 — Auditoría de derivas elásticas e inelásticas vía SAP2000 OAPI.
+"""Auditoría de derivas elásticas e inelásticas, con lectura opcional vía SAP2000 OAPI.
 
 Este módulo realiza la extracción y el análisis reglamentario de derivas
 bajo la norma NSR-10 (Título A).
 """
 from __future__ import annotations
-from dataclasses import dataclass, field
+from collections.abc import Sequence
+from dataclasses import dataclass
+from math import hypot
+
+_N_M_C = 10            # eUnits de la OAPI: N, m, C
+_OBJECT_ELM = 0        # eItemTypeElm.ObjectElm
+_TOL_PLOMO_M = 0.01    # desvío en planta admitido entre nudos de un mismo eje
 
 
 @dataclass(frozen=True)
@@ -29,9 +35,23 @@ class StoryDriftResult:
 
 
 class StoryDriftAuditor:
-    """Realiza la auditoría de derivas y desplazamientos de pórticos."""
+    """Audita derivas de piso según NSR-10 A.6.3.
 
-    def __init__(self, R_factor: float = 5.0, limit: float = 0.010) -> None:
+    Args:
+        R_factor: multiplica los desplazamientos antes de comparar con el límite. Solo
+            procede si vienen de fuerzas ya divididas por R (E = Fs/R, A.3.7). Si vienen
+            de las fuerzas sísmicas Fs sin reducir, use ``R_factor=1``.
+        limit: deriva máxima como fracción de la altura de piso (Tabla A.6.4-1).
+        torsional_irregularity: ``False`` para edificios sin irregularidad en planta 1aP
+            ni 1bP o con diafragma flexible: rige la mayor de las dos direcciones, en el
+            centro de masa (A.6.3.1.1). ``True`` si la tienen: rige la raíz de la suma de
+            cuadrados de ambas (ecuación A.6.3-1), y hay que auditar cada eje vertical de
+            columna y los bordes de muro, con desplazamientos totales.
+    """
+
+    def __init__(self, R_factor: float = 5.0, limit: float = 0.010,
+                 torsional_irregularity: bool = False) -> None:
+        self.torsional_irregularity = torsional_irregularity
         self.R_factor = R_factor
         self.limit = limit
 
@@ -71,7 +91,7 @@ class StoryDriftAuditor:
             rx_in = rx_el * self.R_factor
             ry_in = ry_el * self.R_factor
             
-            max_drift = max(rx_in, ry_in)
+            max_drift = hypot(rx_in, ry_in) if self.torsional_irregularity else max(rx_in, ry_in)
             ok = max_drift <= self.limit
             
             results.append(
@@ -90,34 +110,91 @@ class StoryDriftAuditor:
             
         return results
 
-    def extract_from_sap2000(self, sap_client) -> list[DriftStoreyData]:
-        """Costura OAPI para extraer los desplazamientos nodales del modelo SAP2000.
+    def extract_from_sap2000(
+        self,
+        sap_client,
+        *,
+        joints: Sequence[str],
+        load_case_x: str,
+        load_case_y: str,
+        base_elevation_m: float = 0.0,
+    ) -> list[DriftStoreyData]:
+        """Lee de SAP2000 los desplazamientos de un eje vertical, un nudo por piso.
 
-        Nota: Este método requiere un cliente OAPI real y win32com, por lo
-        que los tests deben mockearlo o skipearse en Linux.
+        Args:
+            sap_client: cliente con ``.SapModel`` (convenio comtypes: los argumentos de
+                salida primero y el código de retorno al final).
+            joints: nudos de una misma vertical, uno por piso, sin el de la base.
+            load_case_x, load_case_y: casos ya analizados; se lee U1 del primero y U2
+                del segundo.
+            base_elevation_m: cota Z de la base, que se supone fija.
+
+        U1 y U2 son ejes locales del nudo: coinciden con X e Y globales si el nudo no
+        está girado. Se rechazan los casos con varios pasos y las envolventes Max/Min
+        (p. ej. espectro de respuesta): restar máximos modales combinados no da la deriva
+        y la subestima.
+
+        Raises:
+            ValueError: lista de nudos no válida o resultados que no sirven para derivas.
+            RuntimeError: SAP2000 devuelve un error o no tiene resultados.
         """
-        # Extraer los diafragmas/nodos por OAPI
-        sap_model = sap_client.SapModel
-        
-        # Mapear nombres de juntas y sus desplazamientos del Load Case dinámico
-        ret, number_names, names = sap_model.PointObj.GetNameList()
-        if ret != 0:
-            raise RuntimeError("Fallo al obtener nodos del modelo SAP2000")
-            
-        storeys = []
-        for i, name in enumerate(names):
-            # Obtener coordenadas Z del nudo para determinar pisos
-            x, y, z, ret = sap_model.PointObj.GetCoordCartesian(name)
-            
-            # Obtener desplazamientos elásticos del caso de carga sísmico
-            # Simplificado para tests
-            storeys.append(
-                DriftStoreyData(
-                    storey_name=f"Piso_{name}",
-                    height_m=z,
-                    disp_x_elastic_m=0.002 * z,
-                    disp_y_elastic_m=0.001 * z
-                )
+        joints = [str(j) for j in joints]
+        if not joints or len(set(joints)) != len(joints):
+            raise ValueError("joints debe tener al menos un nudo y ninguno repetido")
+        model = sap_client.SapModel
+
+        units = model.GetPresentUnits()
+        self._check(model.SetPresentUnits(_N_M_C), "SetPresentUnits(N, m, C)")
+        try:
+            coords = {}
+            for name in joints:
+                x, y, z, ret = model.PointObj.GetCoordCartesian(name, 0.0, 0.0, 0.0)
+                self._check(ret, f"GetCoordCartesian({name})")
+                coords[name] = (x, y, z)
+            x0, y0, _ = coords[joints[0]]
+            fuera = [n for n, (x, y, _) in coords.items() if hypot(x - x0, y - y0) > _TOL_PLOMO_M]
+            if fuera:
+                raise ValueError(f"los nudos {fuera} no están en la vertical de {joints[0]} (A.6.1.2)")
+
+            ux = self._read_displacements(model, load_case_x, joints, "U1")
+            uy = self._read_displacements(model, load_case_y, joints, "U2")
+        finally:
+            model.SetPresentUnits(units)
+
+        storeys = [
+            DriftStoreyData(
+                storey_name=f"Piso_{name}",
+                height_m=coords[name][2] - base_elevation_m,
+                disp_x_elastic_m=ux[name],
+                disp_y_elastic_m=uy[name],
             )
-            
-        return storeys
+            for name in joints
+        ]
+        return sorted(storeys, key=lambda s: s.height_m)
+
+    @staticmethod
+    def _check(ret, what: str) -> None:
+        if ret != 0:
+            raise RuntimeError(f"SAP2000: {what} devolvió {ret}")
+
+    @classmethod
+    def _read_displacements(cls, model, case: str, joints: list[str], component: str) -> dict[str, float]:
+        """Desplazamiento de cada nudo en un caso de un solo resultado."""
+        setup = model.Results.Setup
+        cls._check(setup.DeselectAllCasesAndCombosForOutput(), "DeselectAllCasesAndCombosForOutput")
+        cls._check(setup.SetCaseSelectedForOutput(case), f"SetCaseSelectedForOutput({case})")
+        out = {}
+        for name in joints:
+            n, _obj, _elm, _case, step_type, _step, u1, u2, *_rest, ret = model.Results.JointDispl(
+                name, _OBJECT_ELM, 0, [], [], [], [], [], [], [], [], [], [], []
+            )
+            cls._check(ret, f"JointDispl({name}, {case})")
+            if n == 0:
+                raise RuntimeError(f"SAP2000: el caso {case} no tiene resultados en el nudo {name}")
+            if n > 1 or str(step_type[0]).strip().lower() in ("max", "min"):
+                raise ValueError(
+                    f"el caso {case} da {n} resultado(s) de tipo {step_type[0]!r} en el nudo {name}: "
+                    "la deriva exige desplazamientos simultáneos, no envolventes ni varios pasos"
+                )
+            out[name] = float((u1 if component == "U1" else u2)[0])
+        return out

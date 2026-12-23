@@ -1,5 +1,25 @@
 # Changelog
 
+## 5.6.3 — 2026-12-23
+
+Fuentes: NSR-10 Título A (texto de la norma); EN 1998-1 §3.2.2.5 por fuentes secundarias (ayuda de Tekla y SCIA,
+trabajos de la UPC), sin consultar la norma; Ejemplo 7 (Python) de la OAPI de CSI.
+
+### Corregido
+- `StoryDriftAuditor.extract_from_sap2000` devolvía desplazamientos inventados (0,002·z y 0,001·z). Ahora lee
+  `Results.JointDispl`. **Cambia la firma**: exige `joints`, `load_case_x` y `load_case_y`. Rechaza envolventes,
+  casos con varios pasos y nudos que no estén en la misma vertical.
+- `design_spectrum("EU"/"SG", …)` con q > 1 usa el espectro de diseño (§3.2.2.5) en vez del elástico dividido por q,
+  que quedaba del lado inseguro en T < T_B y donde rige β·a_g. Un suelo desconocido o q < 1 lanzan `ValueError`.
+- `SeismicCode.nsr10_spectrum`: T_L = 2,4·Fv (era 2,4·Fv/Fa) y T_0 = 0,1·Av·Fv/(Aa·Fa) (era 0,1·T_C).
+- `design_spectrum("CO", …)`: Fa y Fv salen de las Tablas A.2.4-3 y A.2.4-4 según Aa y Av (eran fijos) y T_L = 2,4·Fv
+  (era 4 s). Un perfil desconocido, o el F, lanza `ValueError`.
+- El extra `memos` exige `handcalcs<2`: con la 2.x falla la memoria DDBD.
+
+### Añadido
+- `StoryDriftAuditor(torsional_irregularity=True)`: combina X e Y con la ecuación A.6.3-1 (irregularidades 1aP y 1bP).
+- `design_spectrum(…, beta=, av_g=)`.
+
 ## 5.6.2 — 2026-11-02
 
 Fuente: Tabla 6.4 de AS 1170.4-2007 tal como la recoge la ayuda de RAM Structural System (fuente secundaria;

@@ -194,14 +194,12 @@ PROCEDENCIAS: Dict[str, Procedencia] = {
     ),
     "seismology.codes:nsr10_spectrum.coeficientes": Procedencia(
         "seismodyn.seismology.codes:SeismicCode.nsr10_spectrum",
-        NivelVerificacion.SIN_RESPALDO_EXTERNO,
-        EstadoCita.NO_CONFIRMADA,
-        fuente="Coeficientes 0.48 (Tc, L17), 2.4 (Tl, L18), 0.1 (To, L19), 2.5 "
-               "(plateau, L23/L25), 1.2 (rama descendente, L27/L29) y 0.4/0.6 "
-               "(rama inicial, L23). El modulo dice solo 'Design Spectrum "
-               "according to NSR-10 (Colombia)': titulo de norma, sin capitulo "
-               "ni tabla. No hay golden que fije la clausula. Falta: el apartado "
-               "de NSR-10 (Titulo A) de donde sale cada coeficiente",
+        NivelVerificacion.NORMA_CITADA,
+        EstadoCita.CONFIRMADA,
+        "NSR-10 A.2.6.1, ecuaciones (A.2.6-1) a (A.2.6-7)",
+        "Contrastado con el Titulo A de la norma en la 5.6.3: TL = 2.4*Fv (antes "
+        "2.4*Fv/Fa) y T0 = 0.1*Av*Fv/(Aa*Fa) (antes 0.1*TC). Lo bloquea "
+        "tests/test_normas_ec8_nsr10.py",
     ),
     "seismology.codes:asce7_spectrum.coeficientes": Procedencia(
         "seismodyn.seismology.codes:SeismicCode.asce7_spectrum",
