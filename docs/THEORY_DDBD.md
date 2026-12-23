@@ -16,12 +16,17 @@ admisible** (drift limit) y deriva la rigidez/resistencia necesaria.
 
 Para un edificio shear-frame regular de N pisos:
 
-$$\Delta_i = \omega_\theta \cdot \theta_c \cdot H \cdot \delta_i$$
+$$\Delta_i = \delta_i \cdot \frac{\Delta_c}{\delta_c}$$
 
 donde:
-- $\theta_c$ = drift limit (2% típico EC8 DCM)
+- $c$ = piso crítico, el de mayor deriva de entrepiso en la forma $\delta$ (el primero en pórticos
+  regulares, la cubierta en muros)
+- $\Delta_c/\delta_c$ se fija para que la deriva de ese entrepiso sea $\theta_c$ (drift limit); con perfil
+  lineal equivale a $\Delta_{top} = \theta_c H$
 - $\delta_i$ = shape function (lineal para N≤4, modificada para N>4)
-- $\omega_\theta$ = factor reductor por modos superiores
+
+El factor por modos superiores $\omega_\theta = 1.15 - 0.0034 H \leq 1$ no se aplica: solo reduce el perfil en
+edificios de más de unos 44 m.
 
 ### Paso 2 — Sistema SDOF equivalente
 
@@ -58,6 +63,7 @@ inp = DDBDInput(
     heights=(3.5, 6.5, 9.5, 12.5),
     target_drift=0.02,
     mu_target=3.0,
+    ag_g=0.30,
 )
 res = design_ddbd(inp)
 print(f"Vb = {res.Vb/1e3:.1f} kN")
@@ -83,7 +89,9 @@ print(f"Te = {res.Te:.3f} s, ξeq = {res.xi_eq*100:.1f}%")
 ## Limitaciones de esta implementación (v1)
 
 - Solo `building_type ∈ {frame, wall, dual}` regulares en planta y elevación.
-- Espectro de desplazamiento por defecto es EC8 Type 1 ag=0.30g; puede inyectarse
-  uno custom via `Sd_spectrum` callable.
-- No incluye corrección por modos superiores (Priestley Cap. 6.2).
+- El espectro por defecto es EC8 con `ag_g`, `soil_factor`, `Tc` y `TD`. Sin `ag_g` usa 0,30 g y añade un
+  AVISO. Un `Sd_spectrum` propio tiene que venir ya reducido por ξeq.
+- Si el espectro no llega a Δd no hay solución: devuelve el inicio de la meseta con un AVISO.
+- Los perfiles de muro y dual son parábolas simplificadas, no el de fluencia más rótula en la base.
+- No incluye $\omega_\theta$ ni la fuerza adicional en cubierta para modos superiores.
 - No itera ξeq → Te → δ_profile (asume μ_target conocido).

@@ -180,7 +180,7 @@ PROCEDENCIAS: Dict[str, Procedencia] = {
             "HALLAZGO: codes.py L42 DOCUMENTA esta formula en el docstring pero "
             "NO la implementa — `eta` es un argumento del llamador con default "
             "1.0 (L35). Es decir, por defecto el espectro NO aplica reduccion por "
-            "amortiguamiento. La clausula es la misma que services/ddbd.py L84 SI "
+            "amortiguamiento. La clausula es la misma que services/ddbd.py SI "
             "implementa. Se registra como INFORMATIVO porque aqui no produce numero",
         ),
     "seismology.codes:ec8_elastic_spectrum.umbral_Ms_5p5": Procedencia(
@@ -292,7 +292,7 @@ PROCEDENCIAS: Dict[str, Procedencia] = {
         EstadoCita.CONFIRMADA,
         "Priestley, Calvi & Kowalsky (2007), Eq. 3.17a (portico RC): "
         "xi_eq = 0.05 + 0.565*(mu-1)/(mu*pi)",
-        "Cita con localizador de ecuacion presente en el codigo (L74). "
+        "Cita con localizador de ecuacion presente en el codigo. "
         f"Corroborada ademas por test_xi_eq_priestley_W00046 en {_T_FICHAS}, "
         "que ancla mu=1.147 -> xi_eq=0.073 a la ficha W00046",
     ),
@@ -300,8 +300,8 @@ PROCEDENCIAS: Dict[str, Procedencia] = {
         "seismodyn.services.ddbd:_xi_eq_frame",
         NivelVerificacion.SIN_RESPALDO_EXTERNO,
         EstadoCita.NO_CONFIRMADA,
-        fuente="HALLAZGO: la rama RC_wall (L78) usa 0.444 en vez de 0.565, y la "
-               "unica cita del docstring (L74) esta EXPLICITAMENTE acotada a "
+        fuente="HALLAZGO: la rama RC_wall usa 0.444 en vez de 0.565, y la "
+               "unica cita del docstring esta EXPLICITAMENTE acotada a "
                "'(RC frame)'. El 0.444 no tiene numero de ecuacion en el codigo "
                "ni golden que lo fije. Falta: la ecuacion de Priestley para muro. "
                "Nota: el 0.05 elastico de base va empotrado dentro de ambas ramas, "
@@ -313,21 +313,21 @@ PROCEDENCIAS: Dict[str, Procedencia] = {
         NivelVerificacion.NORMA_CITADA,
         EstadoCita.CONFIRMADA,
         f"{_EC8} §3.2.2.2, Eq. (3.6): eta = sqrt(10/(5+xi%)) >= 0.55",
-        "Cita presente en el codigo (L83). Corroborada por "
+        "Cita presente en el codigo. Corroborada por "
         f"test_eta_damping_EC8_W00046 en {_T_FICHAS} (xi=7.3% -> eta=0.902). "
-        "DISCREPANCIA INTERNA registrada: el docstring L31 del mismo fichero dice "
-        "'Eurocode reduction Eq. 3.5' mientras L83 dice 'Eq. 3.6'. Se cita 3.6, "
-        "que es la que corrobora el golden; la 3.5 del L31 queda sin resolver",
+        "El docstring de DDBDInput decia 'Eq. 3.5' hasta la 5.6.3; ahora 3.6",
         consume=("services.ddbd:_xi_eq_frame.priestley_0p565",),
     ),
     "services.ddbd:_shape_function": Procedencia(
         "seismodyn.services.ddbd:_shape_function",
         NivelVerificacion.SIN_RESPALDO_EXTERNO,
         EstadoCita.NO_CONFIRMADA,
-        fuente="Perfiles de desplazamiento por tipologia (L63-68): umbral n<=4, "
+        fuente="Perfiles de desplazamiento por tipologia: umbral n<=4, "
                "coeficiente 4/3 para portico, (z/H)^2 para muro, 0.5/0.5 para "
-               "dual. La atribucion 'Priestley cap. 6' (L59) es de CAPITULO, sin "
-               "ecuacion; ni el umbral ni el 4/3 tienen localizador. El golden "
+               "dual. La atribucion 'Priestley cap. 6' es de CAPITULO, sin "
+               "ecuacion. El umbral y el 4/3 de portico coinciden con las Ec. "
+               "2.2a-b de Castellanos y Ayala (WCEE 2012), fuente secundaria que "
+               "recoge el libro; muro y dual siguen sin fuente. El golden "
                "test_parabolic_mode_shape_W00046 ancla el perfil parabolico a la "
                "ficha, lo que corrobora el NUMERO pero no identifica la ecuacion. "
                "Falta: la ecuacion de Priestley de cada perfil",
@@ -336,13 +336,11 @@ PROCEDENCIAS: Dict[str, Procedencia] = {
         "seismodyn.services.ddbd:_default_ec8_displacement_spectrum",
         NivelVerificacion.SIN_RESPALDO_EXTERNO,
         EstadoCita.NO_CONFIRMADA,
-        fuente="RIESGO DE SITIO SILENCIOSO: ag=0.30, Tc=0.6, TD=2.0 y xi=0.05 "
-               "viajan como DEFAULTS de firma (L87-88). Son parametros de "
-               "emplazamiento: si el llamador no pasa Sd_spectrum, design_ddbd "
-               "(L141) disena contra un sismo que nadie eligio. Ademas el 2.5 "
-               "(L95/L97/L98) y el 9.81 no llevan cita aqui. Falta: clausula del "
-               "2.5 en esta funcion y, sobre todo, que los defaults de sitio "
-               "dejen de ser defaults",
+        fuente="RIESGO DE SITIO: ag=0.30, Tc=0.6 y TD=2.0 son parametros de "
+               "emplazamiento con valor por defecto. Desde la 5.6.3 DDBDInput y la "
+               "API los aceptan, y sin ag_g el resultado lleva un AVISO; Tc y TD "
+               "por defecto no avisan, pero constan en las notas. El 2.5 y el 9.81 "
+               "no llevan cita aqui. Falta: clausula del 2.5 en esta funcion",
         consume=("services.ddbd:_eta_damping",),
     ),
     "services.ddbd:design_ddbd": Procedencia(
@@ -351,7 +349,8 @@ PROCEDENCIAS: Dict[str, Procedencia] = {
         EstadoCita.NO_CONFIRMADA,
         fuente="Resultado de extremo a extremo del DDBD. Hereda la validez de lo "
                "que consume: el xi_eq de portico esta citado, pero el perfil de "
-               "forma y el espectro por defecto no. Sin golden de extremo a "
+               "forma y el espectro por defecto no. Desde la 5.6.3 el perfil se escala "
+               "con el piso critico (Ec. 2.1 de Castellanos y Ayala, WCEE 2012). Sin golden de extremo a "
                "extremo contra un ejemplo resuelto publicado; los goldens de "
                f"{_T_FICHAS} anclan campos intermedios (He, Me, xi_eq, eta) a la "
                "ficha W00046, no el diseno completo",
@@ -486,9 +485,9 @@ PROCEDENCIAS: Dict[str, Procedencia] = {
         NivelVerificacion.SIN_RESPALDO_EXTERNO,
         EstadoCita.NO_CONFIRMADA,
         fuente="C = a0*M + a1*K con a0/a1 resueltos de dos parejas (zeta, omega) "
-               "(mdof.py L47-53). Sin cita de ningun tipo. Lo consumen "
+               "(mdof.py). Sin cita de ningun tipo. Lo consumen "
                "systems/generators.py L43, analysis/ida_isolated.py L78 y "
-               "fem/beam2d.py L214, asi que la ausencia se propaga a todos. "
+               "fem/beam2d.py, asi que la ausencia se propaga a todos. "
                "Falta: referencia del amortiguamiento de Rayleigh",
     ),
 
@@ -593,7 +592,7 @@ PROCEDENCIAS: Dict[str, Procedencia] = {
         EstadoCita.NO_CONFIRMADA,
         fuente="HALLAZGO DE CONSISTENCIA: g vale 9.80665 en systems/isolators.py "
                "L18 y systems/fps_isolator.py L15, pero 9.81 escrito a mano tres "
-               "veces en services/ddbd.py L95, L97 y L98. Dos valores de g "
+               "veces en services/ddbd.py (_default_ec8_displacement_spectrum). Dos valores de g "
                "conviviendo en el mismo paquete, ninguno citado. Falta: una sola "
                "constante compartida",
     ),

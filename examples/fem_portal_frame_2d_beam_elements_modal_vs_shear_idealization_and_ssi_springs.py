@@ -44,6 +44,7 @@ def main() -> None:
     sys_fix = portal()
     modal = sys_fix.compute_modal_properties()
     print(f"Pórtico empotrado: {sys_fix.mass_matrix.shape[0]} GDL con masa tras condensar giros; T = {np.round(modal['periods'][:3], 4)} s (los tres primeros)")
+    print(f"Masa sísmica horizontal {modal['total_mass'] / 1e3:.1f} t; masa efectiva por modo {np.round(modal['meff_percentage'][:3], 1)} % (suma de los seis {modal['meff_percentage'].sum():.1f} %)")
     k_rigid = 24 * E * I_C / H ** 3
     m_eff = M_FLOOR + RHO * (A_B * L + A_C * H)        # forjado + dintel + mitad de pilares, aprox.
     T_shear = 2 * np.pi * np.sqrt(m_eff / k_rigid)

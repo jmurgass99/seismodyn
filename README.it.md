@@ -22,7 +22,7 @@ Tra l'esercizio in aula e il modello commerciale c'è un vuoto: bisogna controll
 
 **Non usarlo per**
 
-- l'analisi non lineare di telai completi: l'oscillatore bilineare ha un solo grado di libertà; l'IDA degli edifici è lineare (lo spostamento d'interpiano cresce in proporzione alla PGA e il «collasso» è il superamento di una soglia), e il pushover riceve la curva di capacità, non la calcola;
+- l'analisi non lineare di telai completi: l'oscillatore bilineare ha un solo grado di libertà; l'IDA degli edifici è lineare (lo spostamento d'interpiano cresce in proporzione alla PGA e il «collasso» è il superamento di una soglia), il pushover interno copre solo edifici a taglio e il metodo N2 riceve la curva di capacità, non la calcola;
 - ottenere l'accelerazione di progetto di un sito: il ramo US ricava S_S e S_1 da a_g e non sostituisce le mappe della ASCE 7; il ramo AU (AS 1170.4) riproduce la Tabella 6.4 solo secondo fonti secondarie (vedi Limitazioni);
 - l'elaborazione professionale delle registrazioni: `SignalProcessor` filtra e corregge la linea di base dell'accelerazione; la correzione della velocità necessaria per spostamenti fisici la costruisce l'esempio a mano;
 - perdite con prezzi reali: le fragilità predefinite sono quelle HAZUS e le funzioni di conseguenza sono in dollari di riferimento, non in costi di progetto.
@@ -306,6 +306,7 @@ Caughey con tres términos clava los tres amortiguamientos; Rayleigh fija los do
 
 ```text
 Pórtico empotrado: 6 GDL con masa tras condensar giros; T = [0.5358 0.0474 0.0365] s (los tres primeros)
+Masa sísmica horizontal 41.1 t; masa efectiva por modo [100.   0.   0.] % (suma de los seis 100.0 %)
 Idealización de edificio cortante con dintel rígido: k = 24·EI_c/H³ = 10.15 MN/m, m ≈ 41.2 t → T = 0.4006 s (+33.8 % respecto al FEM: el dintel IPE 400 no es rígido)
 Con el dintel 10⁴ veces más rígido el FEM da T₁ = 0.4003 s, -0.1 % de la fórmula cerrada (la diferencia restante es la masa distribuida de los pilares).
 
@@ -619,25 +620,26 @@ El modelo lineal-equivalente (K_eff, β_eff) es el de anteproyecto de AASHTO/ASC
 
 ```text
 Pórtico RC 4 pisos, deriva 1,5 %, μ = 3, espectro EC8 a_g = 0,30 g:
-   Paso 1: Δtop = 188 mm, drift target = 1.50%
+   Paso 1: Δtop = 188 mm, drift target = 1.50% en el piso 1
    Paso 2: Δd = 138.7 mm, Me = 384917.0 kg, He = 9.25 m
    Paso 3: ξeq = 17.0% (μ = 3.0)
+   Paso 4: espectro EC8 con a_g = 0.30 g, S = 1.00, T_C = 0.60 s, T_D = 2.00 s
    Paso 4-5: Te = 1.839 s (Sd[Te] = 138.7 mm)
-   Paso 6: Vb = 623.2 kN, Ke = 4.49 MN/m
+   Paso 6: Vb = 623.1 kN, Ke = 4.49 MN/m
 
   piso z [m]  m [t] Δ_i [mm] F_i [kN] V_i [kN]
-     1   3.5  117.6     52.5     72.1    623.2
-     2   6.5  116.7     97.5    132.8    551.2
-     3   9.5  116.7    142.5    194.2    418.3
-     4  12.5  102.4    187.5    224.2    224.2
-  Σ F_i = 623.2 kN = V_b; M_e/M_total = 0.849; H_e/H = 0.740
+     1   3.5  117.6     52.5     72.1    623.1
+     2   6.5  116.7     97.5    132.8    551.0
+     3   9.5  116.7    142.5    194.1    418.2
+     4  12.5  102.4    187.5    224.1    224.1
+  Σ F_i = 623.1 kN = V_b; M_e/M_total = 0.849; H_e/H = 0.740
 
 Ficha W00046 (μ = 1,147): ξ_eq = 0,05 + 0,565·(μ − 1)/(μ·π) = 0.0730 (ficha 0,073); η = √(10/(5 + 100·ξ)) = 0.9015 (ficha 0,902)
 
-Memoria handcalcs: Δ_d = 138.7 mm, M_e = 384.9 t, H_e = 9.25 m, ξ_eq = 17.0 %, K_e = 4.49 MN/m, V_b = 623.2 kN; LaTeX de 2085 caracteres (3 bloques)
+Memoria handcalcs: Δ_d = 138.7 mm, M_e = 384.9 t, H_e = 9.25 m, ξ_eq = 17.0 %, K_e = 4.49 MN/m, V_b = 623.1 kN; LaTeX de 2085 caracteres (3 bloques)
   Primera línea del LaTeX: $$
 
-Con deriva 2 % la demanda Δ_d = 185 mm supera la meseta de desplazamiento del espectro de a_g = 0,30 g (AVISO: Sd(Tmax) < Δd; espectro no contiene la demanda objeti…): el paquete lo avisa y T_e queda en el borde; hace falta más a_g o menos deriva, no un pórtico más flexible.
+Con deriva 2 % la demanda Δ_d = 185 mm supera la meseta de desplazamiento del espectro de a_g = 0,30 g (AVISO: el espectro no llega a Δd (máximo 151 mm < 185 mm); no hay T_e que cumpla y se toma el inicio de la meseta); hace falta más a_g o menos deriva, no un pórtico más flexible.
 DDBD parte del desplazamiento admisible y deriva la resistencia; el método basado en fuerzas hace lo contrario y suele dar periodos elásticos que no se corresponden con la respuesta agrietada.
 ```
 
@@ -927,9 +929,9 @@ GET  / → 200
 POST /api/dynamics/sdof → 200
    {"omega_n_rad_s": 14.142135623730951, "frequency_n_Hz": 2.2507907903927653, "period_n_s": 0.44428829381583657, "omega_d_rad_s": 14.124446891825535, "period_d_s": 0.44484469765792767}
 POST /api/dynamics/ddbd → 200
-   {"Vb_base_shear": 701952.2682403808, "Te_effective_period_s": 2.000750187546887, "Ke_effective_stiffness": 3796129.774344964, "delta_d_design_disp": 0.18491261099246936, "Me_effective_mass": 384916.95951931947, "He_effective_height": 9.245630549623469, "xi_eq_equiv_damping": 0.1698967237958945, "Fi_story_forces": [81185.66753055547, 149619.50462901563, 218674.66061163822, 252472.43546917144], "delta_profile": [0.07, 
+   {"warnings": ["AVISO: el espectro no llega a Δd (máximo 151 mm < 185 mm); no hay T_e que cumpla y se toma el inicio de la meseta"], "Vb_base_shear": 701952.2682403808, "Te_effective_period_s": 2.000750187546887, "Ke_effective_stiffness": 3796129.774344964, "delta_d_design_disp": 0.18491261099246936, "Me_effective_mass": 384916.95951931947, "He_effective_height": 9.245630549623469, "xi_eq_equiv_damping": 0.16989672379
 POST /api/dynamics/ida → 200
-   {"pga_g": [0.1, 0.2, 0.3, 0.5, 0.7, 1.0], "max_drift": [0.001195243314280892, 0.002390486628561784, 0.0035857299428426683, 0.005976216571404304, 0.008366703199966139, 0.011952433142808609], "collapse_pga_g": null, "n_stories": 3}
+   {"pga_g": [0.1, 0.2, 0.3, 0.5, 0.7, 1.0], "max_drift": [0.0011952433142808643, 0.0023904866285617285, 0.003585729942842558, 0.005976216571404218, 0.00836670319996624, 0.011952433142808435], "collapse_pga_g": null, "n_stories": 3}
    curva IDA: 0.1 g → 0.12 %, 0.2 g → 0.24 %, 0.3 g → 0.36 %, 0.5 g → 0.60 %, 0.7 g → 0.84 %, 1.0 g → 1.20 %; colapso en None g
 POST /api/dynamics/sdof sin stiffness → 400
    {"detail": "falta parámetro 'stiffness'"}
@@ -1049,6 +1051,8 @@ Resumen: 40/40 checks OK
 - `design_spectrum("AU", …)` (AS 1170.4) usa dalla 5.6.2 il C_h(T) della Tabella 6.4 per le cinque classi Ae-Ee (prima Ae, Be ed Ee si discostavano) e una classe sconosciuta solleva `ValueError` (prima diventava Be senza avviso). Le espressioni della tabella sono tratte dalla guida di RAM Structural System, fonte secondaria: la norma non è stata consultata. `groundmotions` 1.3.1 usa la stessa tabella. Il ramo US ricava S_S = 1,5·a_g e S_1 = 0,6·a_g: serve a confrontare forme, non a ottenere l'accelerazione di progetto di un sito. `ec8_elastic_spectrum` restituisce g e `design_spectrum` restituisce m/s² già divisi per q o R: due convenzioni diverse.
 - Dalla 5.6.3, `design_spectrum("EU"/"SG", …)` con q > 1 dà lo spettro di progetto di §3.2.2.5 (2/3·a_g·S a T = 0 e minimo β·a_g, β = 0,2 di default), non quello elastico diviso per q; copre solo il Tipo 1. `design_spectrum("CO", …)` interpola Fa e Fv dalle Tabelle A.2.4-3 e A.2.4-4. Il ramo ascendente della NSR-10 (T < T₀) vale solo nell'analisi dinamica per modi diversi dal fondamentale (A.2.6.1.3).
 - `StoryDriftAuditor.extract_from_sap2000` è stato provato con un sostituto dell'API, non con SAP2000 reale, e rifiuta i casi con spettro di risposta e a più passi. `R_factor` si applica solo se gli spostamenti derivano da forze già divise per R.
+- `MDOFSystem.perform_nonlinear_pushover` vale solo per edifici a taglio con piani elastoplastici perfetti: il primo piano che snerva forma il meccanismo e la curva resta piatta, senza P-Delta né incrudimento. `ModalResponseSpectrumAnalysis` e `IncrementalDynamicAnalysis` richiedono un GDL laterale per piano e rifiutano i telai di `FrameAssembler`, le cui masse modali sono corrette dalla 5.6.3.
+- `design_ddbd` scala il profilo in modo che il massimo spostamento d'interpiano sia quello obiettivo. Non applica il fattore dei modi superiori ω_θ né la forza aggiuntiva in copertura, e i profili di parete e duale sono parabole semplificate. Senza `ag_g` usa 0,30 g e lo segnala.
 - L'IDA degli edifici (`IncrementalDynamicAnalysis`, `run_ida_isolated`) è lineare: la curva IM–EDP è una retta e il «collasso» è il superamento della soglia di spostamento d'interpiano (4 %), non un'instabilità. L'unico modello non lineare è l'oscillatore bilineare; il metodo N2 riceve la curva di capacità già calcolata.
 - Con il passo della registrazione (dt = 0,02 s, 22 campioni per periodo a T = 0,44 s) Newmark ad accelerazione media dà picchi più alti del 3 % e Wilson-θ del 7 %; per gli spettri di risposta usa `zoh_response_spectrum` (esatto per a_g lineare a tratti) o dt ≤ T/100. Le differenze centrali divergono se dt > T/π del modo più rigido.
 - `SignalProcessor.apply_butterworth_filter` e `baseline_correction` agiscono sull'accelerazione; il solo passa-banda non dà spostamenti fisici (la doppia integrazione amplifica il residuo a bassa frequenza). L'esempio applica la correzione della linea di base anche alla velocità; il pacchetto non ha questa funzione.

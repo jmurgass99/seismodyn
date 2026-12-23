@@ -3,7 +3,8 @@
 ## 5.6.3 — 2026-12-23
 
 Fuentes: NSR-10 Título A (texto de la norma); EN 1998-1 §3.2.2.5 por fuentes secundarias (ayuda de Tekla y SCIA,
-trabajos de la UPC), sin consultar la norma; Ejemplo 7 (Python) de la OAPI de CSI.
+trabajos de la UPC), sin consultar la norma; Ejemplo 7 (Python) de la OAPI de CSI. DDBD: Castellanos y Ayala (WCEE 2012), que recoge
+Priestley et al. (2007); el libro no se ha consultado.
 
 ### Corregido
 - `StoryDriftAuditor.extract_from_sap2000` devolvía desplazamientos inventados (0,002·z y 0,001·z). Ahora lee
@@ -15,10 +16,27 @@ trabajos de la UPC), sin consultar la norma; Ejemplo 7 (Python) de la OAPI de CS
 - `design_spectrum("CO", …)`: Fa y Fv salen de las Tablas A.2.4-3 y A.2.4-4 según Aa y Av (eran fijos) y T_L = 2,4·Fv
   (era 4 s). Un perfil desconocido, o el F, lanza `ValueError`.
 - El extra `memos` exige `handcalcs<2`: con la 2.x falla la memoria DDBD.
+- `MDOFSystem.perform_nonlinear_pushover`: el cortante seguía creciendo tras la fluencia (1200 kN con Vy = 500 kN en un
+  caso de 2 pisos) y la curva se cortaba sin aviso en `max_steps`·100 N. Ahora es la solución exacta del edificio cortante
+  elastoplástico: lineal hasta V_max = min(Vy_i/S_i) y meseta hasta la deriva objetivo. `max_steps` pasa a ser el número
+  de intervalos de la curva. Una K que no sea de edificio cortante lanza `ValueError`.
+- `MDOFSystem.compute_modal_properties`: usaba un vector de influencia de unos también en GDL verticales y giros, con
+  masas efectivas falsas en pórticos (45/6/48 % en vez de 89/11/0 % en uno de 2 pisos). `FrameAssembler.to_mdof_system`
+  pasa ahora el vector correcto y la masa total es rᵀ·M·r. Los edificios cortantes no cambian.
+- `ModalResponseSpectrumAnalysis` e `IncrementalDynamicAnalysis` lanzan `ValueError` con GDL verticales o de giro: sus
+  cortantes y derivas por piso no tenían sentido ahí.
+- `design_ddbd`: el perfil se escala con el piso crítico (Δ_i = δ_i·Δ_c/δ_c). Antes la deriva máxima superaba la objetivo
+  (×1,3 en un pórtico de 10 pisos, ×1,9 en un muro). **Cambian los resultados** de pórticos de más de 4 pisos, muros y
+  duales. T_e se interpola en el primer cruce con el espectro, el aviso de espectro insuficiente mira el máximo y no
+  el último periodo, y un `building_type` desconocido lanza `ValueError`.
+- `/api/dynamics/ddbd` diseñaba siempre con a_g = 0,30 g. Acepta `ag_g`, `soil_factor`, `Tc` y `TD`, y devuelve
+  `warnings` y `notes`; sin `ag_g` mantiene 0,30 g con aviso.
 
 ### Añadido
 - `StoryDriftAuditor(torsional_irregularity=True)`: combina X e Y con la ecuación A.6.3-1 (irregularidades 1aP y 1bP).
 - `design_spectrum(…, beta=, av_g=)`.
+- `MDOFSystem.influence_vector` y `seismic_influence()`; `DDBDInput(ag_g=, soil_factor=, Tc=, TD=)`;
+  `DDBDResult.warnings`.
 
 ## 5.6.2 — 2026-11-02
 

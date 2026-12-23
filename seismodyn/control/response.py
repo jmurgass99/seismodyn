@@ -43,6 +43,7 @@ class ControlledMDOFResponse:
         C = (self.structure.damping_matrix.copy()
              if self.structure.damping_matrix is not None
              else np.zeros_like(M))
+        r = self.structure.seismic_influence()
         # Add viscous dampers in place
         for d in self.dampers:
             i = d.dof_i
@@ -69,7 +70,9 @@ class ControlledMDOFResponse:
             C_new[node, new ] -= tmd.c_t
             C_new[new,  node] -= tmd.c_t
             M, K, C = M_new, K_new, C_new
-        return MDOFSystem(mass_matrix=M, stiffness_matrix=K, damping_matrix=C)
+            r = np.append(r, r[node])
+        return MDOFSystem(mass_matrix=M, stiffness_matrix=K, damping_matrix=C,
+                          influence_vector=r)
 
     # ------------- transient analysis -------------
     def seismic_response(self, ground_accel: np.ndarray, dt: float):
@@ -84,7 +87,7 @@ class ControlledMDOFResponse:
         t = np.arange(n_steps) * dt
         # Influence vector: structural DOFs only
         influence = np.zeros(n)
-        influence[:n_struct] = 1.0
+        influence[:n_struct] = self.structure.seismic_influence()
         F = (-sys.mass_matrix @ np.outer(ground_accel, influence).T).T
         u, v, a = DirectSolver.solve_mdof_newmark(sys, t, F)
         return t, u, v, a
