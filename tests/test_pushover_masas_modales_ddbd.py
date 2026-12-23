@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Pushover interno, masas modales de pórticos y DDBD frente a soluciones cerradas."""
+"""Pushover interno, masas modales de pórticos, TMD bajo sismo y DDBD frente a soluciones cerradas."""
 from __future__ import annotations
 
 import numpy as np
@@ -145,6 +145,32 @@ def test_vector_de_influencia_de_tamano_erroneo():
     sys = MDOFSystem(mass_matrix=np.eye(2), stiffness_matrix=np.eye(2), influence_vector=np.ones(3))
     with pytest.raises(ValueError, match="influence_vector"):
         sys.compute_modal_properties()
+
+
+# --- TMD bajo sismo ----------------------------------------------------------
+def test_tmd_sobre_base_rigida_es_un_oscilador_simple():
+    # Con el edificio rígido el TMD es un SDOF: m·ü + c·u̇ + k·u = −m·a_g.
+    tmd = TunedMassDamper(1e6, 4e7, 0.02)
+    ctrl = ControlledMDOFResponse(BuildingGenerator.create_shear_building(1, 1e6, 1e13)).attach_tmd(0, tmd)
+    w, dt = 3.0, 0.005
+    t, u, _, _ = ctrl.seismic_response(np.sin(w * np.arange(0, 60, dt)), dt)
+    exact = tmd.m_t / abs(tmd.k_t - tmd.m_t * w ** 2 + 1j * w * tmd.c_t)
+    assert np.max(np.abs(u[t > 40, 1])) == pytest.approx(exact, rel=5e-3)
+
+
+def test_tmd_regimen_permanente_con_edificio_flexible():
+    m, k, w, dt = 1e6, 4e7, 6.0, 0.002
+    tmd = TunedMassDamper(m, k, 0.02)
+    b = BuildingGenerator.create_shear_building(1, m, k, damping_ratio=0.02)
+    t, u, _, _ = ControlledMDOFResponse(b).attach_tmd(0, tmd).seismic_response(
+        np.sin(w * np.arange(0, 80, dt)), dt)
+    c = 2 * 0.02 * np.sqrt(k * m)
+    zt = tmd.k_t + 1j * w * tmd.c_t                       # rigidez dinámica del enlace
+    Z = np.array([[k + 1j * w * c + zt - m * w ** 2, -zt], [-zt, zt - tmd.m_t * w ** 2]])
+    U = np.linalg.solve(Z, -np.array([m, tmd.m_t]))
+    tail = t > 60
+    assert np.max(np.abs(u[tail, 0])) == pytest.approx(abs(U[0]), rel=5e-3)
+    assert np.max(np.abs(u[tail, 1] - u[tail, 0])) == pytest.approx(abs(U[1] - U[0]), rel=5e-3)
 
 
 # --- DDBD -------------------------------------------------------------------

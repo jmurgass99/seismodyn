@@ -29,6 +29,8 @@ Priestley et al. (2007); el libro no se ha consultado.
   (×1,3 en un pórtico de 10 pisos, ×1,9 en un muro). **Cambian los resultados** de pórticos de más de 4 pisos, muros y
   duales. T_e se interpola en el primer cruce con el espectro, el aviso de espectro insuficiente mira el máximo y no
   el último periodo, y un `building_type` desconocido lanza `ValueError`.
+- `ControlledMDOFResponse.seismic_response`: la masa del TMD no recibía su fuerza de inercia −m_t·a_g. En el ejemplo de
+  5 pisos la carrera del TMD pasa de 210 a 235 mm y el pico de cubierta de 92,5 a 94,6 mm: **cambian los resultados**.
 - `/api/dynamics/ddbd` diseñaba siempre con a_g = 0,30 g. Acepta `ag_g`, `soil_factor`, `Tc` y `TD`, y devuelve
   `warnings` y `notes`; sin `ag_g` mantiene 0,30 g con aviso.
 
