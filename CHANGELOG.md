@@ -8,8 +8,10 @@ Priestley et al. (2007); el libro no se ha consultado.
 
 ### Corregido
 - `StoryDriftAuditor.extract_from_sap2000` devolvía desplazamientos inventados (0,002·z y 0,001·z). Ahora lee
-  `Results.JointDispl`. **Cambia la firma**: exige `joints`, `load_case_x` y `load_case_y`. Rechaza envolventes,
-  casos con varios pasos y nudos que no estén en la misma vertical.
+  `Results.JointDispl`, contrastado con las tablas de SAP2000 26.0.0. **Cambia la firma**: exige `joints`, `base_joint`,
+  `load_case_x` y `load_case_y`; alturas y desplazamientos se miden respecto al nudo de la base. Rechaza envolventes,
+  combinaciones, casos con varios pasos, sin analizar o sin desplazamiento en su dirección, nudos con ejes locales
+  girados y nudos que no estén en la misma vertical.
 - `design_spectrum("EU"/"SG", …)` con q > 1 usa el espectro de diseño (§3.2.2.5) en vez del elástico dividido por q,
   que quedaba del lado inseguro en T < T_B y donde rige β·a_g. Un suelo desconocido o q < 1 lanzan `ValueError`.
 - `SeismicCode.nsr10_spectrum`: T_L = 2,4·Fv (era 2,4·Fv/Fa) y T_0 = 0,1·Av·Fv/(Aa·Fa) (era 0,1·T_C).

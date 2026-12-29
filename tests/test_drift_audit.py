@@ -66,14 +66,25 @@ def test_combinacion_xy_segun_irregularidad():
 class _FakeSap:
     """SapModel con las firmas y el orden de retorno del Ejemplo 7 (Python) de CSI."""
 
-    COORDS = {"10": (2.0, 1.0, 4.0), "20": (2.0, 1.0, 7.0), "99": (5.0, 1.0, 7.0)}
+    COORDS = {"10": (2.0, 1.0, 4.0), "20": (2.0, 1.0, 7.0), "99": (5.0, 1.0, 7.0),
+              "0": (2.0, 1.0, 1.0)}
     DISPL = {("SX", "10"): (0.011, 0.9), ("SX", "20"): (0.019, 0.9),
-             ("SY", "10"): (0.9, -0.004), ("SY", "20"): (0.9, -0.013)}
+             ("SY", "10"): (0.9, -0.004), ("SY", "20"): (0.9, -0.013),
+             ("SX", "0"): (0.0, 0.0), ("SY", "0"): (0.0, 0.0),
+             ("NULO", "0"): (0.0, 0.0), ("NULO", "10"): (0.0, 0.5), ("NULO", "20"): (0.0, 0.5)}
 
-    def __init__(self, n=1, step_type="", ret=0):
+    def __init__(self, n=1, step_type=None, ret=0, axes=None, status=None, displ=None):
         self.n, self.step_type, self.ret = n, step_type, ret
         self.units, self.case = 6, None
-        self.PointObj = SimpleNamespace(GetCoordCartesian=lambda name, x, y, z: [*self.COORDS[name], 0])
+        axes, self.displ = axes or {}, {**self.DISPL, **(displ or {})}
+        cases = {"SX": 4, "SY": 4, "NULO": 4, **(status or {})}
+        self.PointObj = SimpleNamespace(
+            GetCoordCartesian=lambda name, x, y, z: [*self.COORDS[name], 0],
+            GetLocalAxes=lambda name, a, b, c, adv: [*axes.get(name, (0.0, 0.0, 0.0, False)), 0])
+        self.LoadCases = SimpleNamespace(GetNameList=lambda n, names: [len(cases), tuple(cases), 0])
+        self.RespCombo = SimpleNamespace(GetNameList=lambda n, names: [1, ("COMB",), 0])
+        self.Analyze = SimpleNamespace(
+            GetCaseStatus=lambda n, names, st: [len(cases), tuple(cases), tuple(cases.values()), 0])
         self.Results = SimpleNamespace(
             Setup=SimpleNamespace(DeselectAllCasesAndCombosForOutput=self._deselect,
                                   SetCaseSelectedForOutput=self._select),
@@ -100,18 +111,18 @@ class _FakeSap:
 
     def _joint_displ(self, name, item_type, *placeholders):
         assert self.units == 10 and item_type == 0 and len(placeholders) == 12
-        u1, u2 = self.DISPL[self.case, name]
+        u1, u2 = self.displ[self.case, name]
         n, z = self.n, [0.0] * self.n
         return [n, [name] * n, [name] * n, [self.case] * n, [self.step_type] * n, z,
                 [u1] * n, [u2] * n, z, z, z, z, self.ret]
 
 
-_KW = dict(load_case_x="SX", load_case_y="SY")
+_KW = dict(load_case_x="SX", load_case_y="SY", base_joint="0")
 
 
 def test_sap2000_lee_los_desplazamientos_del_modelo():
     sap = _FakeSap()
-    pisos = StoryDriftAuditor().extract_from_sap2000(sap, joints=["20", "10"], base_elevation_m=1.0, **_KW)
+    pisos = StoryDriftAuditor().extract_from_sap2000(sap, joints=["20", "10"], **_KW)
     assert [(p.storey_name, p.height_m, p.disp_x_elastic_m, p.disp_y_elastic_m) for p in pisos] == [
         ("Piso_10", 3.0, 0.011, -0.004), ("Piso_20", 6.0, 0.019, -0.013)]
     assert sap.units == 6                                        # unidades del usuario restauradas
@@ -129,7 +140,38 @@ def test_sap2000_rechaza_resultados_no_validos(sap, exc):
     assert sap.units == 6
 
 
-@pytest.mark.parametrize("joints", [[], ["10", "10"], ["10", "99"]])
+def test_sap2000_mide_respecto_al_nudo_de_la_base():
+    # Base sobre resortes que se mueve 3 mm en X: la deriva del primer piso es (11 − 3)/3000.
+    sap = _FakeSap(displ={("SX", "0"): (0.003, 0.0)})
+    pisos = StoryDriftAuditor().extract_from_sap2000(sap, joints=["10", "20"], **_KW)
+    assert [p.disp_x_elastic_m for p in pisos] == pytest.approx([0.008, 0.016])
+
+
+@pytest.mark.parametrize("axes", [(30.0, 0.0, 0.0, False), (0.0, 0.0, 0.0, True)])
+def test_sap2000_rechaza_nudos_girados(axes):
+    sap = _FakeSap(axes={"20": axes})
+    with pytest.raises(ValueError, match="nudo 20 tiene ejes locales girados"):
+        StoryDriftAuditor().extract_from_sap2000(sap, joints=["10", "20"], **_KW)
+    assert sap.units == 6
+
+
+@pytest.mark.parametrize("case, exc, msg", [
+    ("COMB", ValueError, "es una combinación"), ("NADA", ValueError, "no existe"),
+    ("SIN_RUN", RuntimeError, "no está analizado"), ("NULO", ValueError, "no produce desplazamiento U1")])
+def test_sap2000_explica_por_que_no_sirve_el_caso(case, exc, msg):
+    sap = _FakeSap(status={"SIN_RUN": 1})
+    with pytest.raises(exc, match=msg):
+        StoryDriftAuditor().extract_from_sap2000(sap, joints=["10", "20"], **{**_KW, "load_case_x": case})
+    assert sap.units == 6
+
+
+def test_sap2000_rechaza_nudos_por_debajo_de_la_base():
+    with pytest.raises(ValueError, match="por encima de la base"):
+        StoryDriftAuditor().extract_from_sap2000(
+            _FakeSap(), joints=["0", "20"], **{**_KW, "base_joint": "10"})
+
+
+@pytest.mark.parametrize("joints", [[], ["10", "10"], ["10", "99"], ["0", "10"]])
 def test_sap2000_rechaza_nudos_que_no_forman_una_vertical(joints):
     with pytest.raises(ValueError):
         StoryDriftAuditor().extract_from_sap2000(_FakeSap(), joints=joints, **_KW)

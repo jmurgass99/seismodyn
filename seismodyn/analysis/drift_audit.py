@@ -11,6 +11,8 @@ from math import hypot
 _N_M_C = 10            # eUnits de la OAPI: N, m, C
 _OBJECT_ELM = 0        # eItemTypeElm.ObjectElm
 _TOL_PLOMO_M = 0.01    # desvío en planta admitido entre nudos de un mismo eje
+_CASE_FINISHED = 4     # Analyze.GetCaseStatus: 1 sin ejecutar, 2 no arrancó, 3 sin terminar
+_DISPL_NULO_M = 1e-9   # por debajo, el caso no mueve la estructura
 
 
 @dataclass(frozen=True)
@@ -117,7 +119,7 @@ class StoryDriftAuditor:
         joints: Sequence[str],
         load_case_x: str,
         load_case_y: str,
-        base_elevation_m: float = 0.0,
+        base_joint: str,
     ) -> list[DriftStoreyData]:
         """Lee de SAP2000 los desplazamientos de un eje vertical, un nudo por piso.
 
@@ -125,48 +127,63 @@ class StoryDriftAuditor:
             sap_client: cliente con ``.SapModel`` (convenio comtypes: los argumentos de
                 salida primero y el código de retorno al final).
             joints: nudos de una misma vertical, uno por piso, sin el de la base.
+            base_joint: nudo de la base de esa vertical. Alturas y desplazamientos se
+                miden respecto a él, de modo que valen bases a cualquier cota y con
+                resortes o aisladores.
             load_case_x, load_case_y: casos ya analizados; se lee U1 del primero y U2
                 del segundo.
-            base_elevation_m: cota Z de la base, que se supone fija.
 
-        U1 y U2 son ejes locales del nudo: coinciden con X e Y globales si el nudo no
-        está girado. Se rechazan los casos con varios pasos y las envolventes Max/Min
+        U1 y U2 son ejes locales del nudo, así que se rechazan los nudos girados: ahí no
+        coinciden con X e Y globales. También se rechazan las combinaciones, los casos sin
+        analizar o que no mueven la estructura en su dirección, los casos con varios pasos y las envolventes Max/Min
         (p. ej. espectro de respuesta): restar máximos modales combinados no da la deriva
         y la subestima.
 
         Raises:
-            ValueError: lista de nudos no válida o resultados que no sirven para derivas.
+            ValueError: nudos o casos no válidos, o resultados que no sirven para derivas.
             RuntimeError: SAP2000 devuelve un error o no tiene resultados.
         """
+        base = str(base_joint)
         joints = [str(j) for j in joints]
-        if not joints or len(set(joints)) != len(joints):
-            raise ValueError("joints debe tener al menos un nudo y ninguno repetido")
+        if not joints or len({base, *joints}) != len(joints) + 1:
+            raise ValueError("joints debe tener al menos un nudo, ninguno repetido y sin el de la base")
+        nodes = [base, *joints]
         model = sap_client.SapModel
 
         units = model.GetPresentUnits()
         self._check(model.SetPresentUnits(_N_M_C), "SetPresentUnits(N, m, C)")
         try:
             coords = {}
-            for name in joints:
+            for name in nodes:
                 x, y, z, ret = model.PointObj.GetCoordCartesian(name, 0.0, 0.0, 0.0)
                 self._check(ret, f"GetCoordCartesian({name})")
                 coords[name] = (x, y, z)
-            x0, y0, _ = coords[joints[0]]
+                a, b, c, advanced, ret = model.PointObj.GetLocalAxes(name, 0.0, 0.0, 0.0, False)
+                self._check(ret, f"GetLocalAxes({name})")
+                if advanced or any(abs(g) > 1e-6 for g in (a, b, c)):
+                    raise ValueError(
+                        f"el nudo {name} tiene ejes locales girados: U1 y U2 no son X e Y globales"
+                    )
+            x0, y0, z0 = coords[base]
             fuera = [n for n, (x, y, _) in coords.items() if hypot(x - x0, y - y0) > _TOL_PLOMO_M]
             if fuera:
-                raise ValueError(f"los nudos {fuera} no están en la vertical de {joints[0]} (A.6.1.2)")
+                raise ValueError(f"los nudos {fuera} no están en la vertical de {base} (A.6.1.2)")
+            bajos = [n for n in joints if coords[n][2] <= z0]
+            if bajos:
+                raise ValueError(f"los nudos {bajos} no están por encima de la base {base}")
 
-            ux = self._read_displacements(model, load_case_x, joints, "U1")
-            uy = self._read_displacements(model, load_case_y, joints, "U2")
+            self._check_cases(model, (load_case_x, load_case_y))
+            ux = self._read_displacements(model, load_case_x, nodes, "U1")
+            uy = self._read_displacements(model, load_case_y, nodes, "U2")
         finally:
             model.SetPresentUnits(units)
 
         storeys = [
             DriftStoreyData(
                 storey_name=f"Piso_{name}",
-                height_m=coords[name][2] - base_elevation_m,
-                disp_x_elastic_m=ux[name],
-                disp_y_elastic_m=uy[name],
+                height_m=coords[name][2] - z0,
+                disp_x_elastic_m=ux[name] - ux[base],
+                disp_y_elastic_m=uy[name] - uy[base],
             )
             for name in joints
         ]
@@ -176,6 +193,24 @@ class StoryDriftAuditor:
     def _check(ret, what: str) -> None:
         if ret != 0:
             raise RuntimeError(f"SAP2000: {what} devolvió {ret}")
+
+    @classmethod
+    def _check_cases(cls, model, cases: Sequence[str]) -> None:
+        """Rechaza combinaciones, casos inexistentes y casos sin resultados."""
+        _n, names, ret = model.LoadCases.GetNameList(0, [])
+        cls._check(ret, "LoadCases.GetNameList")
+        _n, combos, ret = model.RespCombo.GetNameList(0, [])
+        cls._check(ret, "RespCombo.GetNameList")
+        _n, run_names, status, ret = model.Analyze.GetCaseStatus(0, [], [])
+        cls._check(ret, "GetCaseStatus")
+        status_of = dict(zip(run_names or (), status or ()))
+        for case in cases:
+            if case not in (names or ()):
+                if case in (combos or ()):
+                    raise ValueError(f"{case} es una combinación: indique un caso de carga")
+                raise ValueError(f"el caso {case} no existe en el modelo")
+            if status_of.get(case) != _CASE_FINISHED:
+                raise RuntimeError(f"el caso {case} no está analizado: ejecute el análisis antes")
 
     @classmethod
     def _read_displacements(cls, model, case: str, joints: list[str], component: str) -> dict[str, float]:
@@ -197,4 +232,9 @@ class StoryDriftAuditor:
                     "la deriva exige desplazamientos simultáneos, no envolventes ni varios pasos"
                 )
             out[name] = float((u1 if component == "U1" else u2)[0])
+        if max(abs(u) for u in out.values()) < _DISPL_NULO_M:
+            raise ValueError(
+                f"el caso {case} no produce desplazamiento {component}: revise que tenga fuerza "
+                "horizontal en esa dirección"
+            )
         return out
