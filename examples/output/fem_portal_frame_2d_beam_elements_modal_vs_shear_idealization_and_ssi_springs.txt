@@ -1,4 +1,5 @@
 Pórtico empotrado: 6 GDL con masa tras condensar giros; T = [0.5358 0.0474 0.0365] s (los tres primeros)
+Masa sísmica horizontal 41.1 t; masa efectiva por modo [100.   0.   0.] % (suma de los seis 100.0 %)
 Idealización de edificio cortante con dintel rígido: k = 24·EI_c/H³ = 10.15 MN/m, m ≈ 41.2 t → T = 0.4006 s (+33.8 % respecto al FEM: el dintel IPE 400 no es rígido)
 Con el dintel 10⁴ veces más rígido el FEM da T₁ = 0.4003 s, -0.1 % de la fórmula cerrada (la diferencia restante es la masa distribuida de los pilares).
 

@@ -84,7 +84,7 @@ from .utils.optimization import StructuralOptimizer
 from .utils.benchmark import DynamicsBenchmarks
 from .utils.records import AccelerogramLoader
 
-__version__ = "5.6.2"
+__version__ = "5.6.3"
 
 # -----------------------------------------------------------------------------
 # Logging centralizado (Mejora B)

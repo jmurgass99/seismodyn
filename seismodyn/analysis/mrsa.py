@@ -25,6 +25,7 @@ class ModalResponseSpectrumAnalysis:
         storey_heights : heights (m) measured from the base to each storey.
                          Used for overturning moment.
         """
+        system.require_one_lateral_dof_per_story("El MRSA (cortantes y momento de vuelco)")
         self.system = system
         self.sa = sa_function
         self.damping = damping

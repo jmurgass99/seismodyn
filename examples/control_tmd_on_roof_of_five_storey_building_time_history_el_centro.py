@@ -3,7 +3,7 @@
 Edificio cortante de 5 pisos (20 t, 25 MN/m, ξ = 2 % para que el TMD tenga algo que hacer).
 El TMD se diseña con Den Hartog sobre el primer modo (masa modal efectiva y ω₁) con μ = 4 % de
 la masa efectiva, y `ControlledMDOFResponse` lo acopla al nudo de cubierta (GDL adicional),
-integra la respuesta sísmica (los GDL del TMD no reciben la excitación del suelo directamente)
+integra la respuesta sísmica (con la fuerza de inercia −m·a_g también en la masa del TMD)
 y estima el amortiguamiento modal equivalente del conjunto. Se comparan desplazamiento de
 cubierta, deriva máxima y carrera del TMD; el TMD ayuda contra la respuesta estacionaria y el
 primer modo, poco contra el pico impulsivo inicial de un sismo.

@@ -19,7 +19,7 @@ HEIGHTS = (3.5, 6.5, 9.5, 12.5)
 
 
 def main() -> None:
-    res = design_ddbd(DDBDInput(n_stories=4, masses=MASSES, heights=HEIGHTS, target_drift=0.015, mu_target=3.0))
+    res = design_ddbd(DDBDInput(n_stories=4, masses=MASSES, heights=HEIGHTS, target_drift=0.015, mu_target=3.0, ag_g=0.30))
     print("Pórtico RC 4 pisos, deriva 1,5 %, μ = 3, espectro EC8 a_g = 0,30 g:")
     for n in res.notes:
         print("  ", n)
@@ -38,9 +38,9 @@ def main() -> None:
         print("  Primera línea del LaTeX:", latex.strip().splitlines()[0][:90])
     except Exception as exc:  # noqa: BLE001
         print(f"\nMemoria handcalcs no disponible aquí ({type(exc).__name__}): instala el extra `memos`.")
-    res2 = design_ddbd(DDBDInput(n_stories=4, masses=MASSES, heights=HEIGHTS, target_drift=0.02, mu_target=3.0))
-    print(f"\nCon deriva 2 % la demanda Δ_d = {res2.delta_d * 1e3:.0f} mm supera la meseta de desplazamiento del espectro de a_g = 0,30 g ({max(res2.notes, key=len)[:60]}…): "
-          "el paquete lo avisa y T_e queda en el borde; hace falta más a_g o menos deriva, no un pórtico más flexible.")
+    res2 = design_ddbd(DDBDInput(n_stories=4, masses=MASSES, heights=HEIGHTS, target_drift=0.02, mu_target=3.0, ag_g=0.30))
+    print(f"\nCon deriva 2 % la demanda Δ_d = {res2.delta_d * 1e3:.0f} mm supera la meseta de desplazamiento del espectro de a_g = 0,30 g ("
+          f"{res2.warnings[0]}); hace falta más a_g o menos deriva, no un pórtico más flexible.")
     print("DDBD parte del desplazamiento admisible y deriva la resistencia; el método basado en fuerzas hace lo contrario y suele dar periodos elásticos que no se corresponden con la respuesta agrietada.")
 
 

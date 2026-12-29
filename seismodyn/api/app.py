@@ -47,7 +47,10 @@ def api_ddbd(inp: dict):
     """Diseño directo por desplazamientos DDBD (Priestley & Calvi).
 
     Espera: n_stories, masses[], heights[], [target_drift=0.025],
-            [mu_target=3.0], [building_type='frame'].
+            [mu_target=3.0], [building_type='frame'], [ag_g], [soil_factor=1.0],
+            [Tc=0.6], [TD=2.0].
+
+    Sin ag_g (aceleración en roca, en g) se usa 0,30 g y `warnings` lo avisa.
     """
     import seismodyn as djm
     try:
@@ -61,8 +64,13 @@ def api_ddbd(inp: dict):
             target_drift=float(inp.get("target_drift", 0.025)),
             mu_target=float(inp.get("mu_target", 3.0)),
             building_type=inp.get("building_type", "frame"),
+            ag_g=None if inp.get("ag_g") is None else float(inp["ag_g"]),
+            soil_factor=float(inp.get("soil_factor", 1.0)),
+            Tc=float(inp.get("Tc", 0.6)),
+            TD=float(inp.get("TD", 2.0)),
         ))
         return {
+            "warnings": result.warnings,
             "Vb_base_shear": result.Vb,
             "Te_effective_period_s": result.Te,
             "Ke_effective_stiffness": result.Ke,
@@ -72,6 +80,7 @@ def api_ddbd(inp: dict):
             "xi_eq_equiv_damping": result.xi_eq,
             "Fi_story_forces": _to_list(result.Fi),
             "delta_profile": _to_list(result.delta_profile),
+            "notes": result.notes,
         }
     except KeyError as exc:
         raise HTTPException(400, f"falta parámetro {exc}")

@@ -196,8 +196,13 @@ class FrameAssembler:
 
     def to_mdof_system(self, lumped: bool = False,
                        damping_ratio: float = 0.0) -> MDOFSystem:
-        """Build an MDOFSystem with optional Rayleigh damping on the first two modes."""
-        M, K, _ = self.assemble(lumped=lumped)
+        """Build an MDOFSystem with optional Rayleigh damping on the first two modes.
+
+        El vector de influencia vale 1 en los GDL ``u`` y 0 en ``v`` y ``rot``. La masa
+        sísmica total es la de los GDL libres: la que va a los apoyos fijos no participa.
+        """
+        M, K, free = self.assemble(lumped=lumped)
+        r = (free % 3 == self.DOF_LABELS["u"]).astype(float)
         # Filter out massless DOFs (e.g. rotations under lumped mass) to avoid
         # singular eigenproblems: condense them out statically.
         diag_M = np.diag(M)
@@ -206,8 +211,8 @@ class FrameAssembler:
         if removed.size > 0:
             from ..methods.condensation import StaticCondensation
             M_r, K_r, _ = StaticCondensation.reduce(M, K, master_dofs=kept.tolist())
-            M, K = M_r, K_r
-        sys = MDOFSystem(mass_matrix=M, stiffness_matrix=K)
+            M, K, r = M_r, K_r, r[kept]
+        sys = MDOFSystem(mass_matrix=M, stiffness_matrix=K, influence_vector=r)
         if damping_ratio > 0:
             omegas, _ = sys.perform_modal_analysis()
             if omegas.size >= 2:

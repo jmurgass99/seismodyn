@@ -28,7 +28,7 @@ def main() -> None:
     c = TestClient(app)
     show("GET  /", c.get("/"))
     show("POST /api/dynamics/sdof", c.post("/api/dynamics/sdof", json={"mass": 3000, "stiffness": 600e3, "damping_ratio": 0.05}))
-    show("POST /api/dynamics/ddbd", c.post("/api/dynamics/ddbd", json={"n_stories": 4, "masses": [117.6e3, 116.7e3, 116.7e3, 102.4e3], "heights": [3.5, 6.5, 9.5, 12.5], "target_drift": 0.02, "mu_target": 3.0}))
+    show("POST /api/dynamics/ddbd", c.post("/api/dynamics/ddbd", json={"n_stories": 4, "masses": [117.6e3, 116.7e3, 116.7e3, 102.4e3], "heights": [3.5, 6.5, 9.5, 12.5], "target_drift": 0.02, "mu_target": 3.0, "ag_g": 0.30}))
     r = c.post("/api/dynamics/ida", json={"masses": [2e5, 1.5e5, 1e5], "stiffnesses": [3e7, 2e7, 1e7], "pga_steps": [0.1, 0.2, 0.3, 0.5, 0.7, 1.0], "duration": 10, "dt": 0.01, "seed": 42})
     show("POST /api/dynamics/ida", r)
     body = r.json()
