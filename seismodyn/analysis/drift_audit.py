@@ -132,6 +132,8 @@ class StoryDriftAuditor:
                 resortes o aisladores.
             load_case_x, load_case_y: casos ya analizados; se lee U1 del primero y U2
                 del segundo.
+                No se comprueba que sean laterales ni que correspondan a su dirección: un
+                caso de gravedad o X e Y intercambiados también dan un resultado.
 
         U1 y U2 son ejes locales del nudo, así que se rechazan los nudos girados: ahí no
         coinciden con X e Y globales. También se rechazan las combinaciones, los casos sin
